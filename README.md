@@ -7,6 +7,9 @@ Version 0.0.8 updates the package repository and the layout's Source link to thi
 repository and makes that link configurable through `sourceHref`. It removes the
 private registry setting and retains the existing artwork and licenses.
 
+Version 0.0.9 uses the ordinary theme by default. Applications can still set
+`PUBLIC_COMAIL_THEME=halloween` for the seasonal theme.
+
 ## Package
 
 Use Node 26.12.1 with its bundled npm 11.19.1 to reproduce the archive.
@@ -22,17 +25,17 @@ The GitHub-hosted check runs the same pack command and verifies `SHA256SUMS`
 with read-only permissions and no configured secrets. No install, build,
 registry token or Branding checkout is needed to create the archive.
 
-Expected SHA-256: `fd52059acff7f08b3bb2975992d97c4a453f709d7e8da9360e90198b8740f082`.
+Expected SHA-256: `5141f6868c10c3682ef95704ed4f4f8c7a3a7946568d7ae1ab99e0c0497232d5`.
 
 Expected npm integrity:
-`sha512-EOwTu9HApzqz02lPCW1clspgDGrNcAcj4GdoltmPDkNyqEOQj3/psnBbDAaFrmRZwffJG7b3y3T/dECAcBkVuQ==`.
+`sha512-qXy6hqJ/36334+jSdkkSt8v+PFtx/gZpfwNYq7nFSd/MXscBDF2wddaX6FCJvRiiBbYdAv0UaDqVftFhApE/6Q==`.
 
 Install the release tarball as a direct dependency.
 
 ```json
 {
   "dependencies": {
-    "@comail/site-ui": "https://github.com/comail-atproto/site-ui/releases/download/v0.0.8/comail-atproto-site-ui-0.0.8.tgz"
+    "@comail/site-ui": "https://github.com/comail-atproto/site-ui/releases/download/v0.0.9/comail-atproto-site-ui-0.0.9.tgz"
   }
 }
 ```

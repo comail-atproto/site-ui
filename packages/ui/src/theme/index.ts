@@ -147,7 +147,7 @@ const THEMES: Record<string, Theme> = {
 export const themeNames: string[] = Object.keys(THEMES);
 
 // Builds use this theme unless PUBLIC_COMAIL_THEME selects another registered theme.
-export const ACTIVE_THEME = "halloween";
+export const ACTIVE_THEME = "default";
 
 /** Look up a registered theme; unknown names fail the build instead of
  *  silently shipping the default palette. */
