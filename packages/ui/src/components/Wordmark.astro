@@ -1,0 +1,18 @@
+---
+import light from "../../public/branding/wordmark/comail-light.svg?raw";
+import dark from "../../public/branding/wordmark/comail-dark.svg?raw";
+import spooky from "../../public/branding/wordmark/comail-spooky.svg?raw";
+
+interface Props { palette?: "theme" | "light" | "dark" | "spooky"; }
+const { palette = "theme" } = Astro.props;
+const wordmark = { theme: light, light, dark, spooky }[palette];
+---
+
+<span class="comail-wordmark" data-palette={palette}><Fragment set:html={wordmark} /></span>
+
+<style>
+  .comail-wordmark { display: inline-block; vertical-align: middle; line-height: 1; }
+  .comail-wordmark :global(svg) { display: block; width: 3.191em; height: 1em; }
+  .comail-wordmark[data-palette="theme"] :global(.comail-wordmark-accent) { fill: var(--comail-wordmark-accent, var(--accent, #3fa1c0)); }
+  .comail-wordmark[data-palette="theme"] :global(.comail-wordmark-ink) { fill: var(--comail-wordmark-ink, currentColor); }
+</style>

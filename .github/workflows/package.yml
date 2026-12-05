@@ -1,0 +1,30 @@
+name: Check the published package
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '26.12.1'
+      - name: Install test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check the rendered source links
+        run: npm test
+      - name: Reproduce the package
+        run: |
+          mkdir -p dist
+          (cd packages/ui && npm pack --ignore-scripts --pack-destination ../../dist)
+          sha256sum --check SHA256SUMS

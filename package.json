@@ -1,0 +1,11 @@
+{
+  "name": "comail-site-ui-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "astro build --root tests/fixture && node --test tests/layout-source.test.mjs"
+  },
+  "devDependencies": {
+    "astro": "7.4.13"
+  }
+}

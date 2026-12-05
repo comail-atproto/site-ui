@@ -1,0 +1,45 @@
+---
+// Pending-approval banner surfaced on every authenticated page when
+// the member's account status is "pending" (awaiting operator approval).
+// Follows the same pattern as DeletionBanner.astro — hidden by default,
+// toggled on by the inline script when /api/v1/account returns
+// status === "pending".
+---
+
+<div
+  id="pending-approval-banner"
+  role="status"
+  aria-live="polite"
+  style="display: none; background: oklch(0.93 0.06 85); color: oklch(0.30 0.08 70); border: 1px solid oklch(0.65 0.12 85); border-radius: 4px; padding: 0.75rem 1rem; margin: 0 0 1rem; font-family: var(--font-body); font-size: var(--t-s); flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;"
+>
+  <span>
+    <span style="font-size: 1.1em;" aria-hidden="true">⏳</span>
+    <strong style="font-weight: 700;">Your account is awaiting operator approval.</strong>
+    You'll receive an email once approved. Sending is disabled until then.
+  </span>
+  <a
+    href="mailto:postmaster@atmos.email"
+    style="margin-left: auto; color: inherit; text-decoration: underline; font-weight: 700; white-space: nowrap;"
+  >
+    Contact us if it's been more than 24h
+  </a>
+</div>
+
+<script>
+  import { apiFetch, type AccountResponse } from "../lib/api";
+
+  async function showBannerIfPending(): Promise<void> {
+    const res = await apiFetch<AccountResponse>("/api/v1/account", {
+      redirectOnUnauthorized: false,
+    });
+    if (!res.ok) return;
+    if (res.data.status !== "pending") return;
+
+    const banner = document.getElementById("pending-approval-banner");
+    if (banner) banner.style.display = "flex";
+  }
+
+  document.addEventListener("auth-ready", () => {
+    void showBannerIfPending();
+  });
+</script>

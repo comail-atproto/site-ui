@@ -1,0 +1,90 @@
+---
+// Bare, full-bleed layout for the marketing landing pages (home,
+// for-builders). Unlike Layout.astro it does NOT wrap content in the
+// constrained `.page` container and does NOT render the account navbar
+// or the shared footer: these pages ship their own full-width topbar and
+// footer (ported 1:1 from the approved mocks). It provides only the head
+// (meta, OpenGraph, favicons, fonts) plus globals.css and a body reset.
+//
+// Head/OG mirror Layout.astro so social cards + SEO stay consistent; the
+// bundled fonts include JetBrains Mono for chips, handles, and arrows.
+import "../styles/globals.css";
+import { theme } from "../theme";
+import ThemeStyles from "../theme/ThemeStyles.astro";
+
+export interface Props {
+  /** Full document title (used verbatim, no suffix appended). */
+  title: string;
+  /** Meta + OpenGraph description. */
+  description?: string;
+  /** Absolute or root-relative OpenGraph/Twitter card image (1200x630). */
+  ogImage?: string;
+  /** Native form controls and browser UI should match the page treatment. */
+  colorScheme?: "light" | "dark";
+  /** Canonical public URL when the built route is an internal host alias. */
+  canonicalURL?: string;
+}
+
+const {
+  title,
+  description = "Cooperative email for atproto. Pool your sending reputation through a shared relay so mail from your own domain reaches the inbox.",
+  ogImage = "https://comail.at/og-image.png",
+  colorScheme = "light",
+  canonicalURL,
+} = Astro.props;
+
+// Astro.site belongs to Starlight's docs origin; marketing stays canonical on
+// the main site explicitly.
+const canonicalHref = canonicalURL ?? new URL(Astro.url.pathname, "https://comail.at").href;
+---
+
+<!DOCTYPE html>
+<html lang="en" data-color-scheme={colorScheme} data-cammie-favicon={theme.assets.cammie.faviconWebp}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content={colorScheme} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalHref} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalHref} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <ThemeStyles />
+    <link rel="icon" type="image/png" href={theme.assets.cammie.faviconPng} />
+    <link rel="icon" type="image/webp" href={theme.assets.cammie.faviconWebp} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) var(--bg);
+  }
+  html[data-color-scheme="dark"] {
+    scrollbar-color: var(--builders-muted) var(--builders-bg);
+  }
+  @media (forced-colors: active) {
+    html, html[data-color-scheme="dark"] {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+  }
+
+  /* These pages manage their own vertical rhythm; drop the globals
+     flex-column body so the full-bleed sections lay out normally. */
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: block;
+  }
+</style>

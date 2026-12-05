@@ -1,0 +1,15 @@
+{
+  "cammie": {
+    "hero": "/spooky.webp",
+    "static": "/spooky.webp",
+    "icon": "/spooky.webp",
+    "faviconPng": "/cammie-favicon.png",
+    "faviconWebp": "/cammie-favicon.webp",
+    "docsLogo": "./src/assets/spooky.webp"
+  },
+  "background": {
+    "sprites": ["/leaf1.webp", "/leaf2.webp", "/leaf3.webp"],
+    "mode": "native",
+    "spriteScale": 1.6
+  }
+}

@@ -1,0 +1,7 @@
+---
+// Injects the active theme's CSS custom properties. Render once per
+// document, in <head>, before any component styles that consume them.
+import { themeCss } from "./index";
+---
+
+<style is:global set:html={themeCss()}></style>

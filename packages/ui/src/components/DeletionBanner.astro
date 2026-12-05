@@ -1,0 +1,102 @@
+---
+// Cooldown banner surfaced on every authenticated page when the
+// member has scheduled their account for deletion (chainlink #471 /
+// Gitea #655). Rendered by Layout.astro inside the `appnav` wrapper
+// so it sits above whatever the page's own content is.
+//
+// The banner is hidden by default; the inline script below fetches
+// /api/v1/account on auth-ready and toggles it on when pendingDeletion
+// is true. Using auth-ready (vs. its own fetch) avoids a second
+// /api/v1/account round-trip on pages that already call it. AuthGuard
+// fires auth-ready after its own probe completes; the per-page script
+// listens too, which is fine — we share the same event.
+//
+// Display-wise this is a single attention-getting horizontal bar with
+// the date + Reactivate + Export links, styled inline so it doesn't
+// need a globals.css addition.
+---
+
+<div
+  id="deletion-banner"
+  data-atmos-state="account-deletion-banner"
+  role="status"
+  aria-live="polite"
+  style="display: none; background: oklch(0.94 0.08 50); color: oklch(0.30 0.10 50); border: 1px solid oklch(0.55 0.18 50); border-radius: 4px; padding: 0.6rem 0.9rem; margin: 0 0 1rem; font-family: var(--font-body); font-size: var(--t-s); flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;"
+>
+  <strong style="font-weight: 700;">
+    Your account is scheduled for deletion on
+    <span id="deletion-banner-date">…</span>.
+  </strong>
+  <span style="display: inline-flex; gap: 0.5rem; margin-left: auto;">
+    <a
+      href="/account/settings/delete/scheduled"
+      style="color: inherit; text-decoration: underline; font-weight: 700;"
+    >
+      Reactivate
+    </a>
+    <span aria-hidden="true">·</span>
+    <a
+      href="/account/settings/data-export"
+      style="color: inherit; text-decoration: underline; font-weight: 700;"
+    >
+      Export your data
+    </a>
+  </span>
+</div>
+
+<script>
+  import { apiFetch, type AccountResponse } from "../lib/api";
+
+  function formatDate(iso: string): string {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(d.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  async function showBannerIfPending(): Promise<void> {
+    // Suppress on the two pages that already render their own inline
+    // banner / are the destination of the banner's CTAs — avoids the
+    // double-banner UX on /account/settings/delete and …/scheduled.
+    const p = window.location.pathname;
+    if (
+      p === "/account/settings/delete" ||
+      p === "/account/settings/delete/" ||
+      p === "/account/settings/delete/scheduled" ||
+      p === "/account/settings/delete/scheduled/"
+    ) {
+      return;
+    }
+
+    // redirectOnUnauthorized=false so we never fight AuthGuard for the
+    // 401 redirect target — AuthGuard owns that path; we just probe
+    // for the deletion flag.
+    const res = await apiFetch<AccountResponse>("/api/v1/account", {
+      redirectOnUnauthorized: false,
+    });
+    if (!res.ok) return;
+    const acct = res.data;
+    if (!acct.pendingDeletion) return;
+
+    const banner = document.getElementById("deletion-banner");
+    const dateEl = document.getElementById("deletion-banner-date");
+    if (!banner) return;
+    const iso = acct.cooldownEndsAt || acct.deletionScheduledAt || "";
+    const date = formatDate(iso);
+    if (dateEl) dateEl.textContent = date || "soon";
+    // Inline display switch rather than the `hidden` attribute: the
+    // base style sets `display: none` so the attribute would be a no-op
+    // against the inline rule. Pre-fix bug: `hidden` attribute + inline
+    // `display: flex` meant the banner was always visible — accounts
+    // without pending deletion saw a stale placeholder ("scheduled for
+    // deletion on …") because the JS exited early before populating it.
+    banner.style.display = "flex";
+  }
+
+  document.addEventListener("auth-ready", () => {
+    void showBannerIfPending();
+  });
+</script>

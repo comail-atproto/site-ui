@@ -1,0 +1,424 @@
+---
+// Public chrome ported verbatim from web/templates/public_layout.templ.
+// Same masthead grammar, same footer links, same nav contract. Visual
+// parity with the Templ surfaces is a Phase 1 acceptance criterion.
+import "../styles/globals.css";
+import { theme } from "../theme";
+import ThemeStyles from "../theme/ThemeStyles.astro";
+import DeletionBanner from "../components/DeletionBanner.astro";
+import PendingApprovalBanner from "../components/PendingApprovalBanner.astro";
+import RuntimeVersion from "../components/RuntimeVersion.astro";
+import Wordmark from "../components/Wordmark.astro";
+
+// Single top-level nav item: "Domains" (→ /account). The earlier
+// "Account" / "Sign out" pairing was redundant — /account is where
+// the user's domain list lives, so labeling the link by what it
+// shows is more direct than naming it by the IA concept underneath.
+// Sign-out moved into a context menu hanging off the user chip on
+// the right; that frees the top row for "where can I navigate to?"
+// rather than mixing destinations with session actions.
+export type NavItem = "domains" | "api-keys" | "sent-emails" | "events" | "suppressions" | "aliases" | "bounces" | "reputation" | "rules" | "vacation" | "app-passwords" | "";
+
+export interface Props {
+  title: string;
+  /** Active top-level nav item. Empty string disables the navbar entirely
+   *  (logged-out / marketing pages should pass ""). */
+  nav?: NavItem;
+  /** Right-aligned identity chip. Empty hides the chip but keeps nav. */
+  userChip?: string;
+  /** Page meta description; defaults to the cooperative-email blurb. */
+  description?: string;
+  /** Render the comail wordmark + Cammie brand bar at the top of the
+   *  page, without nav items or a user chip. Used by error pages (404,
+   *  500) where the full navbar's Domains / API-keys links would be
+   *  misleading but the page still needs visible brand identity at
+   *  the top — the footer wordmark alone reads under-branded. Ignored
+   *  when `nav` is non-empty (the full navbar already contains the
+   *  brand mark, so a second one would double up). */
+  brandBar?: boolean;
+  /** Opt the page content out of the narrow prose measure into the full
+   *  usable width. Data-table pages (e.g. sent-emails) pass true; prose
+   *  pages (terms, about, account) leave this unset. The nav and footer
+   *  are unaffected. */
+  wide?: boolean;
+  /** Public site links when this shell is served on a product host. */
+  publicOrigin?: string;
+  showVersion?: boolean;
+  /** Source repository for the application using this layout. */
+  sourceHref?: string;
+}
+
+const {
+  title,
+  nav = "",
+  userChip = "",
+  description = "Cooperative email infrastructure for atproto. Small self-hosters pool reputation through a shared relay so mail from their own domain reliably reaches the inbox, without enterprise contracts or handing over their identity.",
+  brandBar = false,
+  wide = false,
+  publicOrigin = "",
+  showVersion = true,
+  sourceHref = "https://github.com/comail-atproto/site-ui",
+} = Astro.props;
+
+const navItems: { id: NavItem; href: string; label: string; flag?: "sentEmails" | "memberEvents" | "suppressions" | "aliases" | "bounces" | "reputationLanding" | "rulesFilters" | "vacationResponder" | "byomc" }[] = [
+  { id: "domains", href: "/account", label: "Domains" },
+  { id: "api-keys", href: "/account/api-keys", label: "API keys" },
+  // Flag-gated (chainlink #1041): hidden server-side, revealed client-side
+  // only when AccountResponse.sentEmailsEnabled is true for this member.
+  { id: "sent-emails", href: "/account/sent-emails", label: "Sent emails", flag: "sentEmails" },
+  // Flag-gated (chainlink #1350): hidden server-side, revealed client-side
+  // only when AccountResponse.memberEventsEnabled is true for this member.
+  { id: "events", href: "/account/events", label: "Events", flag: "memberEvents" },
+  // Flag-gated (chainlink #1347): hidden server-side, revealed client-side
+  // only when AccountResponse.suppressionsEnabled is true for this member.
+  // Mirrors the sent-emails nav item (#1000).
+  { id: "suppressions", href: "/account/suppressions", label: "Suppressions", flag: "suppressions" },
+  // Flag-gated (chainlink #1368): hidden server-side, revealed client-side
+  // only when AccountResponse.rulesFiltersEnabled is true for this member.
+  // Mirrors the sent-emails nav item (#1000) / suppressions (#1347).
+  { id: "rules", href: "/account/rules", label: "Rules", flag: "rulesFilters" },
+  // Flag-gated (chainlink #1372): hidden server-side, revealed client-side
+  // only when AccountResponse.vacationResponderEnabled is true for this
+  // member. Mirrors the sent-emails nav item (#1000) / suppressions (#1347).
+  { id: "vacation", href: "/account/vacation", label: "Vacation", flag: "vacationResponder" },
+  // Flag-gated (chainlink #1100 part 3/5, gitea #1427): hidden
+  // server-side, revealed client-side only when
+  // AccountResponse.aliasForwardingEnabled is true for this member.
+  { id: "aliases", href: "/account/aliases", label: "Aliases", flag: "aliases" },
+  // Flag-gated (chainlink #1346): hidden server-side, revealed client-side
+  // only when AccountResponse.bouncesEnabled is true for this member.
+  { id: "bounces", href: "/account/bounces", label: "Bounces", flag: "bounces" },
+  // Flag-gated (chainlink #1352): hidden server-side, revealed client-side
+  // only when AccountResponse.reputationLandingEnabled is true for this
+  // member. Mirrors the sent-emails nav item (#1000) / suppressions (#1347).
+  { id: "reputation", href: "/account/reputation", label: "Reputation", flag: "reputationLanding" },
+  // Flag-gated (chainlink #1626, epic #1624 BYOMC): hidden server-side,
+  // revealed client-side only when AccountResponse.byomcEnabled is true for
+  // this member (the inbox flag — owner-only until permissioned data ships).
+  { id: "app-passwords", href: "/account/app-passwords", label: "Connected clients", flag: "byomc" },
+];
+
+const showNav = nav !== "" || userChip !== "";
+
+// Navbar mascot uses the landscape icon-size Cammie (cammie-icon.*, 200×147)
+// — same artwork as the Starlight docs sidebar logo. The favicon uses
+// cammie-favicon.* (a square-padded version) so browsers don't squish the
+// non-square source into the square tab slot. The full-res cammie.webp /
+// cammie.png (710×522) stay in /public for the about + error-page mascots.
+
+// Astro.site belongs to Starlight's docs origin. This shared marketing/account
+// layout stays canonical on the main site explicitly.
+const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
+---
+
+<!DOCTYPE html>
+<html lang="en" data-cammie-favicon={theme.assets.cammie.faviconWebp}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>{title} — comail</title>{/* slop:ok — standard title separator */}
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:title" content="comail" />
+    <meta property="og:description" content="Cooperative email for atproto. Small self-hosters pool reputation through a shared relay so mail from their own domain reliably reaches the inbox." />
+    <meta property="og:image" content="https://comail.at/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://comail.at" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <ThemeStyles />
+    <link rel="icon" type="image/png" href={theme.assets.cammie.faviconPng} />
+    <link rel="icon" type="image/webp" href={theme.assets.cammie.faviconWebp} />
+  </head>
+  <body>
+    {!showNav && brandBar && (
+      <header class="appnav appnav-brandonly" aria-label="comail brand">
+        <a href={`${publicOrigin}/`} class="appnav-brand" aria-label="comail home">
+          <img
+            src={theme.assets.cammie.icon}
+            alt=""
+            class="appnav-brand-mascot"
+            width="200"
+            height="147"
+            decoding="async"
+          />
+          <span class="appnav-brand-name"><Wordmark /></span>
+        </a>
+      </header>
+    )}
+    {showNav && (
+      <nav class="appnav" aria-label="account navigation">
+        <a href={`${publicOrigin}/`} class="appnav-brand" aria-label="comail home">
+          <img
+            src={theme.assets.cammie.icon}
+            alt=""
+            class="appnav-brand-mascot"
+            width="200"
+            height="147"
+            decoding="async"
+          />
+          <span class="appnav-brand-name"><Wordmark /></span>
+        </a>
+        <ul class="appnav-list">
+          {navItems.map((item) => (
+            <li
+              data-nav-flag={item.flag}
+              hidden={item.flag && item.id !== nav ? true : undefined}
+            >
+              {item.id === nav ? (
+                <a href={item.href} aria-current="page">{item.label}</a>
+              ) : (
+                <a href={item.href}>{item.label}</a>
+              )}
+            </li>
+          ))}
+        </ul>
+        {/*
+          User menu — always rendered when the navbar is shown. The
+          chip text is populated client-side by AuthGuard via the
+          `.appnav-user` querySelector (the server-rendered chrome
+          ships with an empty chip so a stale CDN cache can't leak
+          another member's identity). Sign-out lives inside the
+          dropdown so the top row only carries destinations.
+        */}
+        <div class="appnav-usermenu" data-appnav-usermenu>
+          <button
+            type="button"
+            class="appnav-usermenu-trigger"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="appnav-usermenu-panel"
+          >
+            <span class="appnav-user" aria-label="signed in as">{userChip}</span>
+            <span class="appnav-usermenu-caret" aria-hidden="true">▾</span>
+          </button>
+          <ul
+            id="appnav-usermenu-panel"
+            class="appnav-usermenu-panel"
+            role="menu"
+            hidden
+          >
+            <li role="none">
+              <a href="/account/sign-out" role="menuitem">Sign out</a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    )}
+    <main class={wide ? "page page--wide" : "page"}>
+      {/*
+        Account-deletion cooldown banner (chainlink #471). Renders only
+        when the AccountResponse probe reports pendingDeletion=true; the
+        component self-suppresses on the two settings/delete pages so
+        they don't get a duplicate banner above their own inline one.
+        Rendered only when the page has the authenticated nav chrome —
+        anon pages (marketing, /signup) don't need it.
+      */}
+      {showNav && <DeletionBanner />}
+      {showNav && <PendingApprovalBanner />}
+      <slot />
+    </main>
+    <footer>
+      <p class="footer-tagline">
+        <span class="footer-brand"><Wordmark /></span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-operator">Atmosphere Mail LLC</span>
+        <span class="footer-sep footer-desc-sep" aria-hidden="true">·</span>
+        <span class="footer-desc">cooperative email for atproto</span>
+      </p>
+      <nav class="footer-nav" aria-label="footer">
+        <a href={`${publicOrigin}/terms`}>Terms</a>
+        <a href={`${publicOrigin}/privacy`}>Privacy</a>
+        <a href={`${publicOrigin}/aup`}>Acceptable use</a>
+        <a href="https://docs.comail.at/docs">Docs</a>
+        <a href={`${publicOrigin}/faq`}>FAQ</a>
+        <a href={`${publicOrigin}/about`}>About</a>
+        <a href="https://status.atmos.email">Status</a>
+        <a href={sourceHref}>Source</a>
+      </nav>
+      <div class="footer-meta">
+        {showVersion && <><RuntimeVersion /><span class="footer-sep" aria-hidden="true">·</span></>}
+        <span class="brand-credit">
+          Follow us <a
+            href="https://bsky.app/profile/comail.at"
+            rel="noopener"
+            target="_blank">@comail.at</a>
+        </span>
+      </div>
+    </footer>
+    <script>
+      // User-menu dropdown wiring. The menu is server-rendered with
+      // hidden=true and aria-expanded=false; this script promotes it
+      // to a click+keyboard menu on the client. Hover-open is handled
+      // in CSS via :hover so it works without JS for pointer users —
+      // this script covers click/keyboard/Escape and outside-click
+      // dismissal, which CSS can't express.
+      function wireUserMenu() {
+        const wrap = document.querySelector(
+          "[data-appnav-usermenu]",
+        ) as HTMLElement | null;
+        if (!wrap) return;
+        const trigger = wrap.querySelector(
+          ".appnav-usermenu-trigger",
+        ) as HTMLButtonElement | null;
+        const panel = wrap.querySelector(
+          ".appnav-usermenu-panel",
+        ) as HTMLElement | null;
+        if (!trigger || !panel) return;
+
+        const open = () => {
+          panel.hidden = false;
+          trigger.setAttribute("aria-expanded", "true");
+          wrap.setAttribute("data-open", "true");
+        };
+        const close = () => {
+          panel.hidden = true;
+          trigger.setAttribute("aria-expanded", "false");
+          wrap.removeAttribute("data-open");
+        };
+        const toggle = () => {
+          if (trigger.getAttribute("aria-expanded") === "true") {
+            close();
+          } else {
+            open();
+          }
+        };
+
+        trigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggle();
+        });
+        document.addEventListener("click", (e) => {
+          if (!wrap.contains(e.target as Node)) close();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            close();
+            trigger.focus();
+          }
+        });
+      }
+      wireUserMenu();
+
+      // Populate the right-aligned identity chip with the signed-in handle
+      // (chainlink #1001). The chip is server-rendered empty so we never
+      // flash a stale or wrong identity; this resolves the real handle from
+      // the account snapshot and fills it in on every account page. Fail-soft:
+      // any error / 401 / missing handle just leaves the chip empty (the
+      // dropdown still works), so anon pages — which have no chip — and
+      // transient API failures never break the navbar.
+      async function populateUserChip() {
+        const chip = document.querySelector(".appnav-user") as HTMLElement | null;
+        if (!chip) return; // anon/marketing pages have no chip
+        try {
+          const resp = await fetch("/api/v1/account", {
+            credentials: "include",
+            headers: { Accept: "application/json" },
+          });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (data && typeof data.handle === "string" && data.handle) {
+            chip.textContent = data.handle;
+          }
+          // Reveal flag-gated nav items (chainlink #1041): the "Sent emails"
+          // link ships hidden and only appears when the per-DID flag is on.
+          if (data && data.sentEmailsEnabled) {
+            document
+              .querySelectorAll('[data-nav-flag="sentEmails"]')
+              .forEach((el) => {
+                (el as HTMLElement).hidden = false;
+              });
+          }
+          // Same mechanism for the member events timeline (chainlink
+          // #1350): the "Events" link only appears when
+          // AccountResponse.memberEventsEnabled is true.
+          if (data && data.memberEventsEnabled) {
+            document
+              .querySelectorAll('[data-nav-flag="memberEvents"]')
+              .forEach((el) => {
+                (el as HTMLElement).hidden = false;
+              });
+          }
+          // Same mechanism for the suppressions surface (chainlink #1347):
+          // the "Suppressions" link only appears when
+          // AccountResponse.suppressionsEnabled is true. Mirrors
+          // sent-emails (#1000).
+          if (data && data.suppressionsEnabled) {
+            document
+              .querySelectorAll('[data-nav-flag="suppressions"]')
+              .forEach((el) => {
+                (el as HTMLElement).hidden = false;
+              });
+          }
+          // Same mechanism for the rules surface (chainlink #1368): the
+          // "Rules" link only appears when AccountResponse.rulesFiltersEnabled
+          // is true. Mirrors sent-emails (#1000) / suppressions (#1347).
+          if (data && data.rulesFiltersEnabled) {
+            document
+              .querySelectorAll('[data-nav-flag="rulesFilters"]')
+              .forEach((el) => {
+                (el as HTMLElement).hidden = false;
+              });
+          }
+          // "Vacation" link only appears when
+          // AccountResponse.vacationResponderEnabled is true. Mirrors
+          // sent-emails (#1000) / suppressions (#1347).
+          if (data && data.vacationResponderEnabled) {
+            document
+              .querySelectorAll('[data-nav-flag="vacationResponder"]')
+              .forEach((el) => {
+                (el as HTMLElement).hidden = false;
+              });
+          }
+          // Same mechanism for the alias-forwarding surface (chainlink
+          // #1100 part 3/5, gitea #1427): the "Aliases" link only appears
+          // when AccountResponse.aliasForwardingEnabled is true.
+          if (data && data.aliasForwardingEnabled) {
+            document
+              .querySelectorAll('[data-nav-flag="aliases"]')
+              .forEach((el) => {
+                (el as HTMLElement).hidden = false;
+              });
+          }
+          // Same mechanism for the bounces surface (chainlink #1346): the
+          // "Bounces" link only appears when AccountResponse.bouncesEnabled
+          // is true for this member.
+          if (data && data.bouncesEnabled) {
+            document
+              .querySelectorAll('[data-nav-flag="bounces"]')
+              .forEach((el) => {
+                (el as HTMLElement).hidden = false;
+              });
+          }
+          // Same mechanism for the reputation landing (chainlink #1352):
+          // the "Reputation" link only appears when
+          // AccountResponse.reputationLandingEnabled is true for this
+          // member. Mirrors sent-emails (#1000) / suppressions (#1347).
+          if (data && data.reputationLandingEnabled) {
+            document
+              .querySelectorAll('[data-nav-flag="reputationLanding"]')
+              .forEach((el) => {
+                (el as HTMLElement).hidden = false;
+              });
+          }
+          // Same mechanism for the BYOMC "Connected clients" surface
+          // (chainlink #1626, epic #1624): the link only appears when
+          // AccountResponse.byomcEnabled is true for this member (the inbox
+          // flag — owner-only until permissioned data ships).
+          if (data && data.byomcEnabled) {
+            document
+              .querySelectorAll('[data-nav-flag="byomc"]')
+              .forEach((el) => {
+                (el as HTMLElement).hidden = false;
+              });
+          }
+        } catch {
+          // network/parse error — leave the chip empty
+        }
+      }
+      populateUserChip();
+    </script>
+  </body>
+</html>

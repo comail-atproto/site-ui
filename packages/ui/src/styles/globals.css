@@ -1,0 +1,1505 @@
+@import "../../public/branding/fonts/fonts.css";
+
+:root {
+	/* Palette tokens (--brand-*, --muted, --line, --surface, --status-*,
+	   --docs-*) are emitted from packages/ui/src/theme/<theme>.json by
+	   ThemeStyles. Select a skin with PUBLIC_COMAIL_THEME at build time;
+	   this file only derives cross-surface tokens from that palette. */
+
+	/* Semantic tokens derive from brand. */
+	--bg:     var(--brand-background);
+	--ink:    var(--brand-darkest-blue);
+	--control-line: var(--line);          /* stronger per-theme control boundary */
+
+	--accent:     var(--brand-light-blue);
+	--accent-ink: var(--brand-dark-blue);
+
+	/* Builders product palette. The marketing prototype and authenticated
+	   console both map their semantic tokens to this shared set so one cannot
+	   silently drift away from the other. */
+	--builders-bg:      var(--brand-dark-blue);
+	--builders-ink:     var(--brand-background);
+	--builders-muted:   color-mix(in srgb, var(--brand-background) 82%, var(--brand-dark-blue));
+	--builders-line:    color-mix(in srgb, var(--brand-light-blue) 24%, var(--brand-dark-blue));
+	--builders-accent:  var(--brand-light-blue);
+	--builders-link:    color-mix(in srgb, var(--brand-light-blue) 70%, var(--brand-background));
+	--builders-surface: color-mix(in srgb, var(--brand-darkest-blue) 28%, var(--brand-dark-blue));
+	--builders-success-on-dark: color-mix(in srgb, var(--status-success) 45%, var(--brand-background));
+	--builders-danger-on-dark:  color-mix(in srgb, var(--status-danger) 45%, var(--brand-background));
+	--builders-status-on-soft:  var(--brand-dark-blue);
+	--builders-warning-on-soft: var(--brand-darkest-blue);
+	--builders-danger-on-soft:  var(--brand-darkest-blue);
+	--builders-ink-on-tint:     var(--brand-background);
+	--builders-chip-bg:         var(--brand-background);
+	--builders-chip-ink:        var(--brand-darkest-blue);
+
+	/* Legacy aliases preserved — call-sites continue to resolve. */
+	--brand-blue:      var(--brand-light-blue);
+	--brand-blue-deep: var(--brand-dark-blue);
+
+	--font-display: 'Young Serif', 'Iowan Old Style', 'Palatino Linotype', Palatino, serif;
+	--font-body:    'Atkinson Hyperlegible', 'Charter', 'Georgia', serif;
+
+	/* Type scale: 1.25 ratio, fixed rem (product UI, not marketing).
+	   Masthead is tuned to fit above the fold on a 720-line
+	   laptop without sacrificing the newspaper grammar. */
+	--t-xs:  0.8125rem;  /* 13px */
+	--t-s:   0.9375rem;  /* 15px */
+	--t-m:   1.0625rem;  /* 17px */
+	--t-l:   1.1875rem;  /* 19px */
+	--t-xl:  1.375rem;   /* 22px */
+	--t-2xl: 2rem;       /* 32px */
+	--t-3xl: 3rem;       /* 48px — masthead */
+}
+
+/* Text selection: the default UA selection washed text out against the
+   olive theme (selected text became unreadable). Pin a high-contrast
+   highlight — a solid brand-yellow wash with dark ink text — so selected
+   copy (DNS values, tokens) stays legible everywhere. */
+::selection {
+	background: var(--selection-bg);
+	color: var(--selection-ink);
+}
+::-moz-selection {
+	background: var(--selection-bg);
+	color: var(--selection-ink);
+}
+
+/* Mobile type scale + spacing (chainlink #620).
+   Tightens display sizes so mastheads don't dominate the viewport,
+   bumps body text to the 16px a11y floor, and reduces section padding
+   so vertical rhythm doesn't waste short screens. */
+@media (max-width: 600px) {
+	:root {
+		--t-m:   1rem;       /* 16px — a11y body floor */
+		--t-l:   1.0625rem;  /* 17px */
+		--t-xl:  1.1875rem;  /* 19px */
+		--t-2xl: 1.625rem;   /* 26px */
+		--t-3xl: 2.25rem;    /* 36px — masthead */
+	}
+}
+* { box-sizing: border-box; }
+html, body {
+	margin: 0;
+	padding: 0;
+	background: var(--bg);
+	color: var(--ink);
+	font-family: var(--font-body);
+	font-size: var(--t-m);
+	line-height: 1.45;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+/* Body is a flex column so the footer can stick to the viewport
+   bottom on short pages (see `footer { margin-top: auto; }` below).
+   Without this, the footer floats mid-page when the content
+   column is shorter than the viewport. */
+html { min-height: 100%; }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+/* Body links are ink with an accent underline. Reserving stamp-red
+   for the drop-cap, primary button, and credential callout keeps
+   the accent color heroic — not stippled across every paragraph. */
+a {
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+	text-decoration-thickness: 1.5px;
+	text-underline-offset: 3px;
+}
+a:hover {
+	color: var(--accent-ink);
+	text-decoration-color: var(--accent-ink);
+}
+code {
+	font-family: 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+	font-size: 0.95em;
+	/* Pure white fill against warm paper — same treatment
+	   as <pre> and credential boxes. Reads as "data chit
+	   on stationery" rather than a bordered same-color
+	   region that blurs into prose. */
+	background: var(--surface);
+	padding: 0 0.25em;
+	border: 1px solid var(--line);
+	border-radius: 2px;
+}
+pre {
+	font-family: 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+	font-size: 0.9em;
+	background: var(--surface);
+	color: var(--ink);
+	border: 1px solid var(--line);
+	padding: 1rem 1.25rem;
+	border-radius: 2px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	word-break: break-all;
+	line-height: 1.5;
+}
+pre code { background: none; border: none; padding: 0; }
+
+/* Top-of-page nav — subtle home link so every page can
+   return to the marketing landing with one click. Lives
+   above the masthead; typography-sized so it doesn't
+   visually compete with the section mastheads below. */
+.topnav {
+	font-family: var(--font-body);
+	font-size: var(--t-xs);
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--muted);
+	margin-bottom: 1.5rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--line);
+}
+.topnav-home {
+	color: var(--muted);
+	text-decoration: none;
+	font-weight: 700;
+}
+.topnav-home:hover {
+	color: var(--accent);
+}
+
+/* Persistent header navbar (Chainlink #353). Rendered on
+   every authenticated page (Account / Domains / Deliverability
+   / Sign out) plus a right-aligned user chip. Replaces the
+   ad-hoc "← Back to X" breadcrumbs that used to live in
+   each authenticated sub-page. Logged-out pages pass
+   NavState{} and render no navbar. */
+.appnav {
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	flex-wrap: wrap;
+	margin: 0;
+	padding: 0.75rem 2.5rem 0.65rem;
+	border-bottom: 1px solid var(--line);
+	font-family: var(--font-body);
+	font-size: var(--t-s);
+}
+.appnav-brand {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	text-decoration: none;
+	padding-right: 1rem;
+	border-right: 1px solid var(--line);
+	margin-right: 0.25rem;
+}
+
+/* Brand-only header bar — used by error pages (404, 500) that want
+   the comail wordmark + Cammie at the top without the full account
+   navbar's items or user chip. Drops the brand's right-side divider
+   because there's nothing to divide it from; the body padding then
+   sits below the same hairline border-bottom the full navbar uses. */
+.appnav-brandonly .appnav-brand {
+	border-right: none;
+	padding-right: 0;
+	margin-right: 0;
+}
+.appnav-brand:hover .appnav-brand-name {
+	color: var(--accent-ink);
+}
+.appnav-brand:hover .appnav-brand-mascot {
+	transform: scale(1.06);
+}
+.appnav-brand-mascot {
+	height: 1.6rem;
+	width: auto;
+	flex: 0 0 auto;
+	image-rendering: -webkit-optimize-contrast;
+	transition: transform 150ms ease;
+}
+.appnav-brand-name {
+	font-family: var(--font-display);
+	font-size: var(--t-l);
+	letter-spacing: -0.03em;
+	color: var(--ink);
+	line-height: 1;
+	transition: color 120ms ease;
+}
+.appnav-brand-drop {
+	color: var(--accent);
+}
+.appnav-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	align-items: baseline;
+}
+.appnav-list a {
+	color: var(--ink);
+	text-decoration: none;
+	padding-bottom: 2px;
+	border-bottom: 2px solid transparent;
+	font-weight: 400;
+	transition: color 120ms ease, border-color 120ms ease;
+}
+.appnav-list a:hover {
+	color: var(--accent-ink);
+	border-bottom-color: var(--accent-ink);
+}
+/* Active item — bold text + a 2px accent underline. The
+   contract is the aria-current attribute; the visual is
+   styled off it so screen readers and sighted users see
+   the same affordance. */
+.appnav-list a[aria-current="page"] {
+	font-weight: 700;
+	border-bottom-color: var(--accent);
+	color: var(--ink);
+}
+/* User chip — right-aligned handle/DID with a hairline
+   left-border to read as "session metadata" rather than
+   another nav item. */
+.appnav-user {
+	color: var(--muted);
+	font-size: var(--t-xs);
+	font-family: 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+	word-break: break-all;
+	max-width: 22rem;
+}
+/* User menu — the chip is wrapped in a button that opens a
+   dropdown containing Sign out (and any future session-scoped
+   actions). The wrapper is the relative-positioned anchor for
+   the absolute-positioned panel. */
+.appnav-usermenu {
+	position: relative;
+	margin-left: auto;
+	padding-left: 1rem;
+	border-left: 1px solid var(--line);
+}
+.appnav-usermenu-trigger {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.35rem;
+	background: transparent;
+	border: 0;
+	padding: 0;
+	margin: 0;
+	cursor: pointer;
+	font: inherit;
+	color: inherit;
+}
+.appnav-usermenu-trigger:hover .appnav-user,
+.appnav-usermenu[data-open="true"] .appnav-user {
+	color: var(--ink);
+}
+.appnav-usermenu-caret {
+	color: var(--muted);
+	font-size: 0.7em;
+	transition: transform 120ms ease, color 120ms ease;
+}
+.appnav-usermenu-trigger:hover .appnav-usermenu-caret,
+.appnav-usermenu[data-open="true"] .appnav-usermenu-caret {
+	color: var(--ink);
+	transform: rotate(180deg);
+}
+/* Dropdown panel — opens on hover (pointer users, no JS) or
+   when the trigger has aria-expanded="true" (keyboard/click).
+   The hover path keeps :focus-within in the chain so the menu
+   stays open while focus is inside it. */
+.appnav-usermenu-panel {
+	position: absolute;
+	/* Sit flush against the trigger's bottom edge. The previous
+	   0.4rem visual gap broke hover stickiness (chainlink #508) —
+	   moving the cursor from the chip toward the panel briefly
+	   exited .appnav-usermenu's :hover, closing the panel before
+	   the cursor could reach an item. The gap is now drawn via
+	   the ::before pseudo-element below, which is part of the
+	   panel's hit-area so :hover stays satisfied. */
+	top: 100%;
+	right: 0;
+	min-width: 10rem;
+	margin: 0;
+	padding: 0.35rem 0;
+	list-style: none;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	box-shadow: 0 4px 12px oklch(0 0 0 / 0.08);
+	font-size: var(--t-s);
+	z-index: 10;
+}
+/* Invisible hit-area bridge between the trigger and the panel —
+   keeps :hover satisfied while the cursor traverses the visual
+   gap, so the dropdown stays open without requiring a click to
+   pin it (chainlink #508). The 0.4rem buffer matches what the
+   panel used to leave as margin; visually nothing changes. */
+.appnav-usermenu-panel::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -0.4rem;
+	height: 0.4rem;
+}
+/* Hover/focus-within/JS-open all reveal the panel. These selectors
+   override the `hidden` attribute's UA `display: none` because
+   class+pseudo specificity (0,2,1) beats the attribute selector
+   (0,1,0). Closing the menu via JS toggles `hidden` back on AND
+   clears data-open, so neither path will keep it visible. */
+.appnav-usermenu:hover .appnav-usermenu-panel,
+.appnav-usermenu:focus-within .appnav-usermenu-panel,
+.appnav-usermenu[data-open="true"] .appnav-usermenu-panel {
+	display: block;
+}
+.appnav-usermenu-panel a {
+	display: block;
+	padding: 0.45rem 0.9rem;
+	color: var(--ink);
+	text-decoration: none;
+	border-bottom: 0;
+}
+.appnav-usermenu-panel a:hover,
+.appnav-usermenu-panel a:focus {
+	color: var(--ink);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	outline: none;
+}
+/* Mobile (<480px) — nav items stay on one line; the user
+   chip is hidden to keep the header a single clean row.
+   The menu trigger keeps the caret so Sign out stays reachable. */
+@media (max-width: 480px) {
+	.appnav {
+		gap: 0.5rem;
+		padding-left: 1.5rem;
+		padding-right: 1.5rem;
+	}
+	.appnav-brand-name {
+		display: none;
+	}
+	.appnav-brand {
+		padding-right: 0.5rem;
+		margin-right: 0;
+	}
+	.appnav-list {
+		gap: 0.75rem 1rem;
+	}
+	.appnav-user {
+		display: none;
+	}
+	.appnav-usermenu {
+		padding-left: 0.5rem;
+	}
+}
+
+/* Mobile page chrome (chainlink #620) — tighten horizontal padding,
+   pull section dividers in, and let .lede / .section-lede bump up to
+   body size so they read as intro prose rather than as marginalia.
+   --t-m is the 16px a11y body floor on mobile (see :root override at
+   the top of this file); both lede classes ride that floor on phones.
+   The desktop sizing (--t-l for .lede, --t-s for .section-lede) stays
+   intact so the typographic contrast against body prose still reads on
+   larger screens. */
+@media (max-width: 600px) {
+	.page {
+		padding: 2rem 1.5rem 2rem;
+	}
+	.section {
+		margin-top: 1.25rem;
+		padding-top: 0.75rem;
+	}
+	.lede {
+		font-size: var(--t-m);
+	}
+	.section-lede {
+		font-size: var(--t-m);
+	}
+}
+
+.page {
+	max-width: 680px;
+	width: 100%;
+	margin: 0 auto;
+	padding: 2.75rem 2.5rem 2.5rem;
+	/* Flex column so the footer can grow to fill vertical space
+	   via `margin-top: auto`, pinning it to the viewport bottom
+	   on short pages. */
+	flex: 1 0 auto;
+	display: flex;
+	flex-direction: column;
+}
+.page--wide {
+	max-width: 1200px;
+}
+
+/* Masthead — deliberately large, newspaper-style. The leading 'A'
+   of "Atmosphere" gets the accent color; the rest is ink.
+   Single-word mastheads ("comail", "FAQ") were consuming 3-4 lines on
+   iPhone 12 / SE at the fixed --t-3xl=2.25rem mobile value (chainlink
+   #620). Switched to clamp() so the size scales with viewport: 1.875rem
+   floor on the smallest phones, 6vw fluid middle, 3rem cap on desktop.
+   This lets the headline reflow as a single line at 375px while still
+   reading as a masthead on desktop. */
+.masthead {
+	font-family: var(--font-display);
+	font-size: clamp(1.875rem, 6vw + 0.5rem, 3rem);
+	line-height: 1;
+	letter-spacing: -0.03em;
+	margin: 0 0 0.5rem;
+	color: var(--ink);
+	/* Prevent long single tokens (URLs, handles) from forcing
+	   horizontal scroll once the headline is wider than the column. */
+	overflow-wrap: break-word;
+}
+.masthead .drop {
+	color: var(--accent);
+}
+/* Sub-page masthead — smaller, no drop-cap. The drop-cap is reserved
+   for the landing's brand mark; pages like /terms /privacy /aup /about
+   are reference docs that cede visual authority to the landing. Same
+   fluid clamp() approach as .masthead; tuned smaller so it still reads
+   as subordinate to the landing brand mark on every viewport. */
+.masthead-sub {
+	font-size: clamp(1.5rem, 4.5vw + 0.4rem, 2rem);
+	margin-bottom: 0.25rem;
+}
+/* Effective-date marginalia — the typographic convention for legal
+   documents. Sits directly under the title in small-caps, before
+   the lede. Replaces the awkward "Effective X. Lorem ipsum..."
+   sentence-opener pattern used in the first draft. */
+.effective {
+	font-family: var(--font-body);
+	font-size: var(--t-xs);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--muted);
+	margin: 0 0 1.25rem;
+}
+.lede {
+	font-family: var(--font-body);
+	font-style: italic;
+	font-size: var(--t-l);
+	color: var(--muted);
+	line-height: 1.4;
+	margin: 0 0 1rem;
+	max-width: 32em;
+}
+
+/* Section heading — Young Serif, smaller than masthead, with a
+   hairline rule above. Evokes a typeset page break. */
+.section {
+	margin-top: 1.75rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--line);
+}
+.section h2 {
+	font-family: var(--font-display);
+	font-size: var(--t-xl);
+	font-weight: 400;
+	letter-spacing: -0.01em;
+	margin: 0 0 0.35rem;
+}
+.section p {
+	margin: 0.35rem 0 0.6rem;
+}
+.section-lede {
+	font-size: var(--t-s);
+	color: var(--muted);
+	margin: 0 0 1rem;
+	max-width: 36em;
+}
+
+/* Step number — small-caps marginalia, NOT a boxed card number. */
+.step-marker {
+	display: block;
+	font-family: var(--font-body);
+	font-size: var(--t-xs);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--muted);
+	margin-bottom: 0.25rem;
+}
+
+/* Form — boxed fields on white surface. Earlier iterations used
+   hairline-underline inputs (no box, just a bottom border), but
+   those collided visually with the section dividers and readers
+   couldn't tell what was input vs. structure. A subtle surface
+   fill + 1px frame makes "this is a typeable field" unambiguous
+   without dragging the page toward a generic webform aesthetic. */
+label {
+	display: block;
+	font-size: var(--t-s);
+	font-weight: 700;
+	margin-top: 1rem;
+	margin-bottom: 0.25rem;
+}
+label + small {
+	display: block;
+	color: var(--muted);
+	font-size: var(--t-xs);
+	margin-bottom: 0.5rem;
+}
+input[type=text],
+input[type=email],
+textarea {
+	display: block;
+	width: 100%;
+	font-family: inherit;
+	font-size: var(--t-m);
+	color: var(--ink);
+	background: var(--surface);
+	border: 1px solid var(--control-line);
+	border-radius: 2px;
+	padding: 0.6rem 0.75rem;
+	margin-bottom: 0.5rem;
+	outline: none;
+	transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+input[type=text]:focus,
+input[type=email]:focus,
+textarea:focus {
+	border-color: var(--ink);
+	box-shadow: inset 0 -2px 0 0 var(--accent);
+}
+.handle-input-wrapper {
+	position: relative;
+}
+.handle-input-wrapper input[type=text] {
+	padding-left: 1.75rem;
+}
+.handle-input-wrapper::before {
+	content: "@";
+	position: absolute;
+	left: 0.75rem;
+	top: 0.6rem;
+	font-family: 'JetBrains Mono', 'Menlo', monospace;
+	font-size: var(--t-m);
+	color: var(--muted);
+	pointer-events: none;
+	z-index: 1;
+}
+.handle-suggestions {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 100%;
+	background: var(--ink);
+	color: var(--bg);
+	border-radius: 2px 2px 0 0;
+	z-index: 10;
+	max-height: 260px;
+	overflow-y: auto;
+	box-shadow: 0 -4px 16px rgba(0,0,0,0.15);
+}
+.handle-suggestion {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.5rem 0.75rem;
+	cursor: pointer;
+	transition: background 0.1s;
+}
+.handle-suggestion:hover,
+.handle-suggestion.active {
+	background: var(--suggestion-hover);
+}
+.suggestion-avatar {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	flex-shrink: 0;
+	object-fit: cover;
+}
+.suggestion-avatar-placeholder {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	flex-shrink: 0;
+	background: var(--suggestion-avatar);
+}
+.suggestion-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.suggestion-name {
+	font-weight: 700;
+	font-size: var(--t-s);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.suggestion-handle {
+	font-size: var(--t-xs);
+	color: var(--suggestion-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+textarea {
+	resize: vertical;
+	line-height: 1.4;
+	font-family: 'JetBrains Mono', 'Menlo', monospace;
+	font-size: var(--t-s);
+}
+/* Buttons and button-styled links share one base. .btn-secondary
+   is the ghost variant — muted, reserved for withdrawal
+   actions (sign out) and secondary CTAs (sign in next to
+   "Enroll a domain"). Keeping them as class variants on a
+   single base means the aesthetic stays consistent when we
+   change padding or weight in one place. */
+button,
+.btn {
+	display: inline-block;
+	font-family: inherit;
+	font-size: var(--t-s);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: var(--bg);
+	background: var(--ink);
+	border: 1px solid var(--ink);
+	padding: 0.65rem 1.5rem;
+	margin-top: 1.25rem;
+	cursor: pointer;
+	text-decoration: none;
+	transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.btn-secondary,
+button.btn-secondary {
+	color: var(--ink);
+	background: transparent;
+	border-color: var(--line);
+}
+button:hover,
+.btn:hover {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--bg);
+}
+/* The user-menu trigger in the navbar is a <button> only so it can carry
+   ARIA semantics for the dropdown. It must NOT inherit the global
+   button:hover red fill — the chip is session metadata, not an action.
+   Hover styling is handled separately via .appnav-usermenu-trigger:hover
+   .appnav-user (above), which brightens the chip text only. */
+.appnav-usermenu-trigger:hover,
+.appnav-usermenu-trigger:focus,
+.appnav-usermenu-trigger:focus-visible {
+	background: transparent;
+	border-color: transparent;
+	color: inherit;
+}
+.btn-secondary:hover,
+button.btn-secondary:hover {
+	background: var(--ink);
+	border-color: var(--ink);
+	color: var(--bg);
+}
+/* Compact button — used for inline row actions (Resume/Cancel
+   on pending enrollment rows, chainlink #507) where a full-width
+   CTA would dominate the layout. Same color contract as .btn /
+   .btn-secondary so consumers can stack the classes. */
+.btn-small,
+button.btn-small {
+	padding: 0.3rem 0.7rem;
+	font-size: var(--t-xs);
+	margin-top: 0;
+}
+
+/* Credential box — inverse of the page (surface white on paper).
+   This is the ONE boxed element on the success page; everything
+   else is just typography. Makes the API key impossible to miss. */
+.credential {
+	margin: 1.5rem 0;
+	padding: 1.25rem 1.5rem;
+	background: var(--surface);
+	border: 1px solid var(--line);
+}
+.credential-label {
+	font-size: var(--t-xs);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--accent);
+	margin-bottom: 0.5rem;
+}
+.credential-note {
+	font-size: var(--t-xs);
+	font-style: italic;
+	color: var(--muted);
+	margin-top: 0.75rem;
+}
+
+.dns-block {
+	margin: 1.25rem 0;
+}
+.dns-block-label {
+	font-family: 'JetBrains Mono', monospace;
+	font-size: var(--t-xs);
+	color: var(--muted);
+	margin-bottom: 0.25rem;
+}
+
+/* Per-record copy button. Restores the Templ-era "Copy host" /
+   "Copy value" affordance the Astro shell shipped without
+   (chainlink #503). The wireCopy handler in [domain].astro looks up
+   the .copy-btn's data-copy-target by id and pulls the textContent
+   from the matching <pre>, then writes via navigator.clipboard
+   (execCommand fallback). Visually tertiary — small, secondary-
+   style — so it doesn't compete with primary CTAs.
+   .dns-block-field is the positioning wrapper that lets the button
+   overlay the value pre's top-right corner instead of sitting in a
+   separate row below it. The <pre> gets right padding so the value
+   text doesn't run under the button. */
+.dns-block-field {
+	position: relative;
+}
+.dns-block-field > pre {
+	padding-right: 4rem;
+}
+button.copy-btn,
+.copy-btn {
+	display: inline-block;
+	margin: 0;
+	padding: 0.15rem 0.5rem;
+	font-family: var(--font-body);
+	font-size: var(--t-xs);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: var(--ink);
+	background: var(--bg);
+	border: 1px solid var(--line);
+	border-radius: 3px;
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.dns-block-field > .copy-btn {
+	position: absolute;
+	top: 0.4rem;
+	right: 0.4rem;
+}
+button.copy-btn:hover,
+.copy-btn:hover {
+	background: var(--ink);
+	color: var(--bg);
+	border-color: var(--ink);
+}
+.copy-btn:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+/* Builder console controls. Pages use these shared primitives rather than
+   repeating subtly different button/input rules in every Astro file. */
+.console-app .btn,
+.console-app button.btn,
+.console-app a.btn {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 42px;
+	margin: 0;
+	padding: 8px 16px;
+	font-family: var(--font-body);
+	font-size: 13.5px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: 0;
+	text-decoration: none;
+	color: var(--bg);
+	background: var(--ink);
+	border: 1px solid var(--ink);
+	border-radius: 3px;
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease, border-color 120ms ease,
+		box-shadow 120ms ease, transform 80ms ease;
+}
+.console-app .btn.primary {
+	background: var(--accent-ink);
+	border-color: var(--accent-ink);
+}
+.console-app .btn.ghost {
+	color: var(--ink);
+	background: transparent;
+}
+.console-app .btn.quiet {
+	color: var(--muted);
+	background: transparent;
+	border-color: var(--line);
+}
+.console-app .btn.danger {
+	color: var(--danger-on-dark);
+	background: transparent;
+	border-color: var(--danger-on-dark);
+}
+.console-app .btn.danger.primary {
+	color: var(--bg);
+	background: var(--danger-on-dark);
+	border-color: var(--danger-on-dark);
+}
+.console-app .btn.small {
+	min-height: 34px;
+	padding: 6px 10px;
+	font-size: 12px;
+}
+.console-app .btn:hover:not(:disabled):not([aria-disabled="true"]) {
+	color: var(--bg);
+	background: var(--accent-ink);
+	border-color: var(--accent-ink);
+}
+.console-app .btn.quiet:hover:not(:disabled):not([aria-disabled="true"]),
+.console-app .btn.ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+	color: var(--bg);
+	background: var(--ink);
+	border-color: var(--ink);
+}
+.console-app .btn.danger:hover:not(:disabled):not([aria-disabled="true"]) {
+	color: var(--bg);
+	background: var(--danger-on-dark);
+	border-color: var(--danger-on-dark);
+}
+.console-app .btn:focus-visible,
+.console-app button:focus-visible,
+.console-app a:focus-visible {
+	outline: 3px solid color-mix(in oklch, var(--accent) 55%, transparent);
+	outline-offset: 3px;
+}
+.console-app .btn:active:not(:disabled):not([aria-disabled="true"]) {
+	transform: translateY(1px);
+}
+.console-app .btn:disabled,
+.console-app .btn[disabled],
+.console-app .btn[aria-disabled="true"] {
+	opacity: 0.45;
+	cursor: not-allowed;
+	transform: none;
+}
+.console-app .btn[aria-busy="true"] {
+	cursor: progress;
+}
+.console-app .control-row {
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+}
+.console-app .control-field {
+	box-sizing: border-box;
+	height: 42px;
+	margin: 0;
+	padding: 8px 12px;
+	font-family: var(--mono);
+	font-size: 13px;
+	color: var(--ink);
+	background: var(--surface);
+	border: 1px solid var(--control-line);
+	border-radius: 3px;
+}
+.console-app .control-field:focus-visible {
+	outline: 3px solid color-mix(in oklch, var(--accent) 40%, transparent);
+	outline-offset: 1px;
+	border-color: var(--accent-ink);
+}
+.console-app .control-row .control-field {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.console-app .recipient-editor {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	min-height: 42px;
+	padding: 5px 8px;
+	background: var(--bg);
+	border: 1px solid var(--control-line);
+	border-radius: 3px;
+}
+.console-app .recipient-editor:focus-within {
+	border-color: var(--accent-ink);
+	outline: 3px solid color-mix(in oklch, var(--accent) 40%, transparent);
+	outline-offset: 1px;
+}
+.console-app .recipient-editor > input {
+	flex: 1 1 12rem;
+	min-width: 10rem;
+	margin: 0;
+	padding: 4px !important;
+	background: transparent !important;
+	border: 0 !important;
+	outline: 0 !important;
+}
+.console-app .recipient-chip-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	max-width: 100%;
+}
+.console-app .recipient-chip-list:empty {
+	display: none;
+}
+.console-app .recipient-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	max-width: 100%;
+	padding: 4px 8px;
+	font-family: var(--mono);
+	font-size: 11.5px;
+	line-height: 1.2;
+	color: var(--chip-ink);
+	background: var(--chip-bg);
+	border: 1px solid color-mix(in srgb, var(--brand-light-blue) 55%, var(--line));
+	border-radius: 999px;
+}
+.console-app .recipient-chip > span:first-child {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.console-app .recipient-chip-remove {
+	display: inline-grid;
+	place-items: center;
+	min-width: 24px;
+	min-height: 24px;
+	margin: -5px -5px -5px 0;
+	padding: 0;
+	font: 700 15px/1 var(--font-body);
+	color: var(--chip-ink);
+	background: transparent;
+	border: 0;
+	border-radius: 50%;
+	cursor: pointer;
+}
+.console-app .recipient-chip-remove:hover {
+	color: var(--danger-soft-ink);
+	background: var(--danger-bg);
+}
+.console-app .copy {
+	margin: 0 0 0 10px;
+	padding: 8px 12px;
+	font-family: var(--mono);
+	font-size: 10px;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	vertical-align: middle;
+	color: var(--muted);
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: 3px;
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.console-app .copy:hover {
+	color: var(--bg);
+	background: var(--ink);
+	border-color: var(--ink);
+}
+.console-app .dd-chip-remove {
+	display: inline-grid;
+	place-items: center;
+	min-width: 24px;
+	min-height: 24px;
+	margin: -5px -5px -5px 0;
+	padding: 0;
+	font: 700 12px/1 var(--font-body);
+	color: var(--muted);
+	background: transparent;
+	border: 0;
+	border-radius: 2px;
+	cursor: pointer;
+}
+.console-app .dd-chip-remove:hover {
+	color: var(--danger-soft-ink);
+	background: var(--danger-bg);
+}
+.console-app button:active:not(:disabled) {
+	transform: translateY(1px);
+}
+
+/* Builder-console DNS-record value cell: the value sits on ONE line
+   (truncated with an ellipsis) with the copy button pinned to its right;
+   clicking the value expands it to the full record. These live in the
+   global sheet because the console builds the table rows via innerHTML,
+   which Astro's scoped styles never reach (#1581). */
+.dd-dns-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+	min-width: 0;
+}
+.dd-dns-val {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	text-align: left;
+	font-family: var(--mono);
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--ink);
+	background: color-mix(in oklch, var(--ink) 3%, transparent);
+	border: 1px solid var(--line);
+	border-radius: 3px;
+	padding: 6px 10px;
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.dd-dns-val.expanded {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	word-break: break-all;
+}
+.dd-dns-val:hover {
+	border-color: var(--accent);
+}
+.dd-dns-copy {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	min-height: 32px;
+}
+.dd-dns-host {
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+/* Console list tables: on narrow screens a multi-column table can't shrink
+   to fit, so wrap each in .tbl-scroll and give the table a min-width — the
+   table scrolls sideways WITHIN its card instead of forcing the whole page
+   to scroll. */
+.tbl-scroll {
+	overflow-x: auto;
+}
+.tbl-scroll:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+@media (max-width: 760px) {
+	.tbl-scroll > table {
+		min-width: 560px;
+	}
+}
+
+.bullets {
+	margin: 0.5rem 0;
+	padding-left: 1.25rem;
+}
+.bullets li {
+	margin-bottom: 0.25rem;
+}
+
+footer {
+	margin: auto auto 0;
+	max-width: 680px;
+	width: 100%;
+	padding: 0.75rem 2.5rem;
+	border-top: 1px solid var(--line);
+	font-size: var(--t-xs);
+	color: var(--muted);
+	text-align: left;
+	line-height: 1.6;
+	min-height: 2.25rem;
+}
+footer a { color: var(--muted); text-decoration-color: var(--line); }
+footer a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.footer-tagline {
+	margin: 0 0 0.35rem;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0;
+}
+.footer-brand {
+	font-weight: 700;
+}
+.footer-sep {
+	margin: 0 0.4em;
+	opacity: 0.5;
+}
+.footer-nav {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 0.15em;
+	row-gap: 0.15em;
+	margin: 0 0 0.35rem;
+}
+.footer-nav a:not(:last-child)::after {
+	content: " ·";
+	color: var(--muted);
+	opacity: 0.5;
+}
+.footer-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0;
+	margin: 0;
+}
+.footer-version {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.75rem;
+	color: var(--muted);
+	letter-spacing: 0.02em;
+}
+@media (max-width: 520px) {
+	.footer-desc-sep,
+	.footer-desc {
+		display: none;
+	}
+}
+
+.error-note {
+	margin: 2rem 0;
+	padding: 1rem 1.25rem;
+	background: var(--status-danger-bg);
+	border: 1px solid var(--status-danger-border);
+	color: var(--ink);
+	font-size: var(--t-s);
+}
+
+/* Success flash, inverse of .error-note. Used by the post-remove
+   redirect banner on /account/domains (chainlink #487). */
+.success-note {
+	margin: 0 0 1.25rem;
+	padding: 0.85rem 1rem;
+	background: var(--surface);
+	border: 1px solid var(--accent);
+	color: var(--ink);
+	font-size: var(--t-s);
+}
+
+/* Destructive button variant — reserved for irreversible actions
+   like remove-domain confirmation. Tertiary "remove" link styling
+   sits next to it for the surface affordance. */
+.btn-danger,
+button.btn-danger {
+	color: var(--bg);
+	background: var(--accent);
+	border-color: var(--accent);
+}
+.btn-danger:hover,
+button.btn-danger:hover {
+	background: var(--ink);
+	border-color: var(--ink);
+	color: var(--bg);
+}
+.btn-danger:disabled,
+button.btn-danger:disabled {
+	background: var(--line);
+	border-color: var(--line);
+	color: var(--muted);
+	cursor: not-allowed;
+}
+
+.remove-link {
+	color: var(--muted);
+	text-decoration: underline;
+	text-decoration-color: var(--line);
+	font-size: var(--t-s);
+}
+.remove-link:hover {
+	color: var(--accent);
+	text-decoration-color: var(--accent);
+}
+
+/* Modal dialog — relies on the native <dialog> element. The
+   ::backdrop pseudo handles the dim layer. */
+.remove-modal {
+	max-width: 32rem;
+	padding: 1.5rem 1.75rem;
+	border: 1px solid var(--line);
+	background: var(--bg);
+	color: var(--ink);
+	font-family: inherit;
+	font-size: var(--t-s);
+}
+.remove-modal::backdrop {
+	background: rgba(0, 0, 0, 0.45);
+}
+.remove-modal[open] {
+	animation: remove-modal-pop 120ms ease-out;
+}
+@keyframes remove-modal-pop {
+	from { transform: scale(0.97); opacity: 0; }
+	to { transform: scale(1); opacity: 1; }
+}
+.remove-modal-actions {
+	display: flex;
+	gap: 0.75rem;
+	justify-content: flex-end;
+	margin-top: 1rem;
+}
+.remove-modal-actions button {
+	margin-top: 0;
+}
+
+/* Resolver hint — small inline feedback below the identity input
+   while a handle is being resolved to its DID. */
+.resolver-hint {
+	display: none;
+	font-family: 'JetBrains Mono', 'Menlo', monospace;
+	font-size: var(--t-xs);
+	margin: 0.25rem 0 0.5rem;
+	line-height: 1.4;
+}
+.resolver-hint.is-loading { display: block; color: var(--muted); font-style: italic; font-family: var(--font-body); }
+.resolver-hint.is-ok      { display: block; color: var(--ink); }
+.resolver-hint.is-ok::before  { content: "→ "; color: var(--accent); font-weight: 700; }
+.resolver-hint.is-err     { display: block; color: var(--accent-ink); }
+.resolver-hint.is-err::before { content: "⚠ "; }
+
+/* Mobile tightening — the 680px reading column + 2rem padding
+   already mostly handles this, but at narrow widths forms get
+   cramped. Masthead sizing is now handled by clamp() on the
+   base rules above (chainlink #620), so this block no longer
+   needs to override .masthead / .masthead-sub. */
+@media (max-width: 520px) {
+	.page { padding: 2rem 1.5rem 2rem; }
+	.lede { font-size: var(--t-m); margin-bottom: 1rem; }
+	.section { margin-top: 1.25rem; padding-top: 0.75rem; }
+}
+
+/* DNS setup statuses share the console's compact, outlined label style. */
+.dns-status {
+	display: inline-flex;
+	align-items: center;
+	vertical-align: middle;
+	margin: 0;
+	padding: 4px 9px;
+	border: 1px solid var(--line);
+	border-radius: 99px;
+	color: var(--muted);
+	font: 500 10px/1.4 var(--mono, 'JetBrains Mono', 'Menlo', monospace);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.dns-status[data-atmos-status="verified"] {
+	color: var(--ok-on-dark, var(--accent-ink));
+	border-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+/* Collapsible section disclosure (chainlink #381).
+   openSectionTitleSummary in web/templates/signup.go sets list-style:none
+   to hide the browser-default triangle so the chevron sits in a known
+   location; we re-add a visible indicator via this ::after pseudo. The
+   marker rotates 90deg in the open state to flip ▸ → ▾ without two
+   different glyphs. Sized to match the title row baseline; spaces away
+   from the rightmost element (the status pill) so it doesn't crowd. */
+details > summary.section-title-summary::after {
+	content: "▸";
+	margin-left: 0.75rem;
+	color: var(--muted);
+	font-size: 0.9em;
+	transition: transform 120ms ease;
+	display: inline-block;
+}
+details[open] > summary.section-title-summary::after {
+	transform: rotate(90deg);
+}
+
+/* Handle typeahead dropdown — ported from
+   web/templates/handle_typeahead.go for the Astro signup surfaces
+   (marketing landing CTA + /signup form). The runtime wraps the
+   identity input in `.atmos-typeahead` and appends a results panel;
+   rules below style the wrap, panel, and rows. Lives in globals.css
+   because all signup surfaces need the same classes and Astro `<style>` blocks
+   are page-scoped. */
+.atmos-typeahead {
+	position: relative;
+}
+.atmos-typeahead-results {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	z-index: 50;
+	margin-top: 0.25rem;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 0.25rem;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+	max-height: 22rem;
+	overflow-y: auto;
+	display: none;
+}
+.atmos-typeahead-results[data-open="1"] {
+	display: block;
+}
+.atmos-typeahead-result {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 0.55rem 0.75rem;
+	cursor: pointer;
+	border-bottom: 1px solid var(--line);
+}
+.atmos-typeahead-result:last-child {
+	border-bottom: none;
+}
+.atmos-typeahead-result[aria-selected="true"],
+.atmos-typeahead-result:hover {
+	background: var(--accent-soft);
+}
+.atmos-typeahead-avatar {
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	background: var(--line);
+	flex: 0 0 auto;
+	object-fit: cover;
+}
+.atmos-typeahead-meta {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.atmos-typeahead-display {
+	font-weight: 600;
+	font-size: 0.95rem;
+	color: var(--ink);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.atmos-typeahead-handle {
+	font-size: 0.85rem;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Skeleton loading state (chainlink #505).
+   Single source of truth for the "data is loading" affordance across
+   pages where client-side fetches replace placeholder content. Goals:
+     1. Reserve exact final dimensions so populated content lands
+        without layout shift.
+     2. Read as "loading" at a glance without being noisy — a soft
+        animated shimmer over a flat block tinted slightly darker than
+        the paper background.
+     3. Respect prefers-reduced-motion: animation off, static block
+        only (still communicates "loading").
+   Markup contract: any element with the .skeleton class becomes a
+   loading block. Add .skeleton-line for inline text-shaped blocks
+   (height tuned to the body font's line-height) or .skeleton-block
+   for larger card-shaped placeholders. Set explicit width/height
+   inline when the natural element width isn't already constrained. */
+.skeleton {
+	display: inline-block;
+	background: var(--line);
+	background-image: linear-gradient(
+		90deg,
+		var(--line) 0%,
+		var(--skeleton-shine) 50%,
+		var(--line) 100%
+	);
+	background-size: 200% 100%;
+	background-position: 0 0;
+	border-radius: 2px;
+	color: transparent;
+	animation: skeleton-shimmer 1.4s ease-in-out infinite;
+	user-select: none;
+	pointer-events: none;
+}
+.skeleton-line {
+	height: 1em;
+	vertical-align: middle;
+	min-width: 4ch;
+}
+.skeleton-block {
+	display: block;
+	width: 100%;
+	height: 1.5rem;
+	margin: 0.35rem 0;
+}
+.skeleton-pre {
+	display: block;
+	width: 100%;
+	height: 2.5rem;
+	margin: 0;
+}
+@keyframes skeleton-shimmer {
+	0% { background-position: 100% 0; }
+	100% { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.skeleton {
+		animation: none;
+		background-image: none;
+	}
+}
+
+/* Brand-credit line in the footer — sits below the legal/nav row as a
+   quieter second tier. Carries the "Follow us @comail.at" link; styled
+   with --brand-blue-deep on underline + hover so the footer link tier
+   stays visually distinct without bleeding that palette into general
+   link styling above. */
+.brand-credit {
+	font-size: var(--t-xs);
+	color: var(--muted);
+	letter-spacing: 0.01em;
+}
+.brand-credit a {
+	color: var(--muted);
+	text-decoration: underline;
+	text-decoration-color: var(--brand-blue);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+.brand-credit a:hover {
+	color: var(--brand-blue-deep);
+	text-decoration-color: var(--brand-blue-deep);
+}
+
+/* Cammie mascot — used in /about and any future surface that
+   introduces the brand mark inline. Sized modestly so it reads as
+   illustration, not as a hero. The thin teal underline echoes the
+   outline color in cammie.webp without painting a full frame around
+   the image (frames make hand-drawn illustration feel like clip-art). */
+.mascot-cammie {
+	display: block;
+	max-width: 240px;
+	width: 100%;
+	height: auto;
+	margin: 1.25rem 0 0.5rem;
+	border-bottom: 2px solid var(--brand-blue-deep);
+	padding-bottom: 0.5rem;
+}
+.mascot-cammie-caption {
+	font-size: var(--t-xs);
+	color: var(--muted);
+	font-style: italic;
+	margin: 0 0 1.5rem;
+	max-width: 240px;
+	line-height: 1.4;
+}
+
+/* Error-page figure — Cammie above the headline on /404, /500, and the
+   embedded maintenance shell. Reuses .mascot-cammie sizing and tealine
+   underline so the mascot reads consistently with /about; the figure
+   wrapper handles the zero-margin reset Astro needs to drop into the
+   .page flex column without inheriting the browser default. */
+.error-figure {
+	margin: 0;
+}
+.error-mascot {
+	/* Pull the mascot tight against the top of the column so the page
+	   doesn't open with negative space. The mascot-cammie default
+	   margin-top works on /about (mascot follows a paragraph) but
+	   crowds the masthead on an error page where it leads. */
+	margin-top: 0;
+	margin-bottom: 1rem;
+}
+.error-status {
+	/* Small-caps marginalia for the status code itself — same grammar
+	   as .effective on legal pages. Keeps the visual weight on the
+	   sentence headline (.masthead-sub) while still surfacing the
+	   404/500/503 for readers who want it. */
+	font-family: var(--font-body);
+	font-size: var(--t-xs);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--muted);
+	margin: 0 0 0.5rem;
+}

@@ -1,0 +1,15 @@
+{
+  "cammie": {
+    "hero": "/cammie.webp",
+    "static": "/cammie-static.webp",
+    "icon": "/cammie-icon.webp",
+    "faviconPng": "/cammie-favicon.png",
+    "faviconWebp": "/cammie-favicon.webp",
+    "docsLogo": "./src/assets/cammie.webp"
+  },
+  "background": {
+    "sprites": ["/mail1.gif", "/mail2.gif", "/mail3.gif"],
+    "mode": "tint",
+    "spriteScale": 1
+  }
+}

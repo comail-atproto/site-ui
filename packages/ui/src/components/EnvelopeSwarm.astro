@@ -1,0 +1,539 @@
+---
+import { theme } from "../theme";
+
+interface Props {
+  /** Same-origin prefix for the host application's static asset route. */
+  assetBase?: string;
+}
+const { assetBase = "" } = Astro.props;
+const background = {
+  ...theme.assets.background,
+  sprites: theme.assets.background.sprites.map((path) => assetBase + path),
+};
+
+// The canvas tint follows the active theme's primary accent, so a
+// holiday palette recolors the swarm without editing this component.
+// "native" sprites keep their own colors and are not tinted.
+const tint = theme.colors.brand.lightBlue;
+if (background.mode === "tint" && !/^#[0-9a-f]{6}$/i.test(tint)) {
+	throw new Error(
+		`Theme "${theme.name}" brand.lightBlue must be a 6-digit hex color for the envelope tint; received "${tint}".`,
+	);
+}
+
+// EnvelopeSwarm: ambient sprite field that drifts behind the full
+// public Inbox landing. Self-contained: a
+// <canvas> + vanilla JS + scoped <style>. No new npm dependencies.
+//
+// How a theme's artwork becomes a sprite:
+//   - Artwork that ships its own alpha (the halloween .webp leaves, whose
+//     background already decodes transparent) is used as drawn: its alpha
+//     and colors are kept exactly, so the field never fades the ink or
+//     lets the page background bleed through the strokes.
+//   - Artwork on an opaque background (the default skin's mail GIFs, coral
+//     strokes on white) carries no usable alpha, so the "darkness" of each
+//     pixel becomes alpha and white drops out. Tinted themes then paint the
+//     theme accent; native ones un-blend the stroke color against white so
+//     soft edges don't keep a pale halo.
+// Either way the result is cropped to its alpha bounding box and used as a
+// sprite. background.spriteScale multiplies the particle size, so a holiday
+// theme can make larger artwork such as leaves read at the right weight.
+// The sprite count scales with page area so the field stays present below
+// the fold. The page's rendered text lines become quiet zones that smoothly
+// lower a sprite's opacity beneath copy. The pointer nudges nearby sprites
+// away. prefers-reduced-motion draws a single static frame instead of
+// animating.
+---
+<div
+	class="env-swarm"
+	aria-hidden="true"
+	data-tint={tint}
+	data-sprites={JSON.stringify(background.sprites)}
+	data-sprite-mode={background.mode}
+	data-sprite-scale={background.spriteScale}
+>
+	<canvas></canvas>
+</div>
+
+<style>
+	.env-swarm {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+	}
+	.env-swarm canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 0;
+		pointer-events: none;
+	}
+</style>
+
+<script>
+	interface Particle {
+		x: number;
+		y: number;
+		w: number;
+		h: number;
+		rot: number;
+		vr: number;
+		vx: number;
+		vy: number;
+		sway: number;
+		swayA: number;
+		swaySp: number;
+		alpha: number;
+		quiet: number;
+		sp: HTMLCanvasElement | null;
+	}
+
+	interface QuietRect {
+		left: number;
+		top: number;
+		right: number;
+		bottom: number;
+	}
+
+	const swarm = document.querySelector<HTMLElement>(".env-swarm");
+	const SOURCES: string[] = JSON.parse(
+		swarm?.dataset.sprites ?? '["/mail1.gif","/mail2.gif","/mail3.gif"]',
+	);
+	const NATIVE_SPRITES = swarm?.dataset.spriteMode === "native";
+	const SPRITE_SCALE = Number.parseFloat(swarm?.dataset.spriteScale ?? "1") || 1;
+	const [TINT_R, TINT_G, TINT_B] = hexToRgb(swarm?.dataset.tint ?? "#3fa1c0");
+
+	function hexToRgb(hex: string): [number, number, number] {
+		const match = /^#([0-9a-f]{6})$/i.exec(hex);
+		if (!match) return [63, 161, 192];
+		const value = Number.parseInt(match[1], 16);
+		return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+	}
+
+	// Convert one loaded <img> into a cropped sprite canvas. Artwork that
+	// already carries an alpha channel is used as drawn — its transparency
+	// and colors are the theme author's intent, and keying it by darkness
+	// would thin the strokes so the page background shows through them.
+	// Opaque artwork (coral strokes on white) has no usable alpha, so its
+	// "darkness" becomes alpha and the white background drops out. Tinted
+	// sprites paint the theme accent; native sprites keep their own colors,
+	// un-blended against white when the source was opaque so soft edges
+	// don't keep a pale halo on a dark canvas.
+	function toSprite(img: HTMLImageElement): HTMLCanvasElement {
+		const w = img.naturalWidth;
+		const h = img.naturalHeight;
+		const c = document.createElement("canvas");
+		c.width = w;
+		c.height = h;
+		const x = c.getContext("2d");
+		if (!x) return c;
+		x.drawImage(img, 0, 0);
+		const id = x.getImageData(0, 0, w, h);
+		const d = id.data;
+		let hasAlpha = false;
+		for (let i = 3; i < d.length; i += 4) {
+			if (d[i] < 250) {
+				hasAlpha = true;
+				break;
+			}
+		}
+		let minX = w;
+		let minY = h;
+		let maxX = 0;
+		let maxY = 0;
+		let any = false;
+		for (let i = 0; i < d.length; i += 4) {
+			const darkest = Math.min(d[i], d[i + 1], d[i + 2]);
+			const a = hasAlpha ? d[i + 3] : Math.min(255, (255 - darkest) * 2);
+			if (a > 8) {
+				if (!NATIVE_SPRITES) {
+					d[i] = TINT_R;
+					d[i + 1] = TINT_G;
+					d[i + 2] = TINT_B;
+				} else if (!hasAlpha) {
+					const k = 255 / (255 - darkest);
+					d[i] = 255 - (255 - d[i]) * k;
+					d[i + 1] = 255 - (255 - d[i + 1]) * k;
+					d[i + 2] = 255 - (255 - d[i + 2]) * k;
+				}
+				d[i + 3] = a;
+				const p = i / 4;
+				const px = p % w;
+				const py = (p / w) | 0;
+				if (px < minX) minX = px;
+				if (px > maxX) maxX = px;
+				if (py < minY) minY = py;
+				if (py > maxY) maxY = py;
+				any = true;
+			} else {
+				d[i + 3] = 0;
+			}
+		}
+		x.putImageData(id, 0, 0);
+		if (!any) return c;
+		const cw = maxX - minX + 1;
+		const ch = maxY - minY + 1;
+		const crop = document.createElement("canvas");
+		crop.width = cw;
+		crop.height = ch;
+		const cx = crop.getContext("2d");
+		if (!cx) return c;
+		cx.drawImage(c, minX, minY, cw, ch, 0, 0, cw, ch);
+		return crop;
+	}
+
+	function loadSprites(): Promise<HTMLCanvasElement[]> {
+		return Promise.all(
+			SOURCES.map(
+				(src) =>
+					new Promise<HTMLCanvasElement | null>((resolve) => {
+						const img = new Image();
+						img.onload = () => resolve(toSprite(img));
+						img.onerror = () => resolve(null);
+						img.src = src;
+					}),
+			),
+		).then((list) => list.filter((s): s is HTMLCanvasElement => s !== null));
+	}
+
+	function start(root: HTMLElement, sprites: HTMLCanvasElement[]): () => void {
+		const canvas = root.querySelector("canvas")!;
+		if (!canvas) return () => {};
+		const ctx = canvas.getContext("2d")!;
+		if (!ctx) return () => {};
+		if (sprites.length === 0) return () => {};
+
+		let W = 0;
+		let H = 0;
+		let dpr = 1;
+		let particles: Particle[] = [];
+		let quietRects: QuietRect[] = [];
+		let raf = 0;
+		let layoutTimer = 0;
+		let disposed = false;
+		const pointer = { x: -9999, y: -9999, active: false };
+		const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+		function isReduced(): boolean {
+			const preference = document.documentElement.dataset.reducedMotion;
+			return preference === undefined ? motionQuery.matches : preference === "true";
+		}
+		let reduced = isReduced();
+
+		function sizeCanvas(): boolean {
+			const nextW = root.clientWidth;
+			const nextH = root.clientHeight;
+			const deviceDpr = Math.min(window.devicePixelRatio || 1, 2);
+			const area = Math.max(1, nextW * nextH);
+			const nextDpr = Math.max(1, Math.min(deviceDpr, Math.sqrt(4_000_000 / area)));
+			const changed = nextW !== W || nextH !== H || Math.abs(nextDpr - dpr) > 0.01;
+			if (!changed) return false;
+			W = nextW;
+			H = nextH;
+			dpr = nextDpr;
+			canvas.width = Math.max(1, Math.round(W * dpr));
+			canvas.height = Math.max(1, Math.round(H * dpr));
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			return true;
+		}
+
+		function mkPart(): Particle {
+			const sp = sprites[(Math.random() * sprites.length) | 0];
+			const w = (24 + Math.random() * 42) * SPRITE_SCALE; // 24..66px × theme scale
+			const aspect = sp ? sp.height / sp.width : 0.72;
+			return {
+				x: Math.random() * W,
+				y: Math.random() * H,
+				w,
+				h: w * aspect,
+				rot: Math.random() * 6.28,
+				vr: (Math.random() - 0.5) * 0.8,
+				vx: (Math.random() - 0.5) * 0.28,
+				vy: -(0.07 + Math.random() * 0.27), // upward
+				sway: Math.random() * 6.28,
+				swayA: 0.2 + Math.random() * 0.7,
+				swaySp: 0.008 + Math.random() * 0.012,
+				alpha: 0.3 + Math.random() * 0.42, // 0.30..0.72
+				quiet: 1,
+				sp,
+			};
+		}
+
+		function rebuild(): void {
+			const mobile = window.innerWidth < 700;
+			const area = Math.max(1, W * H);
+			const n = Math.min(
+				mobile ? 86 : 150,
+				Math.max(mobile ? 28 : 60, Math.round(area / (mobile ? 15500 : 24000))),
+			);
+			particles = [];
+			for (let i = 0; i < n; i++) particles.push(mkPart());
+		}
+
+		// Capture the actual rendered line boxes. Particle opacity is eased
+		// against these regions in step(), which avoids a full-page mask
+		// composite on every frame while retaining a soft transition.
+		function rebuildQuietRegions(): void {
+			const scope = root.parentElement;
+			if (!scope) return;
+			const rootBounds = root.getBoundingClientRect();
+			const lineRects: DOMRect[] = [];
+			const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+				acceptNode(node) {
+					const parent = node.parentElement;
+					if (!parent || !node.textContent?.trim()) return NodeFilter.FILTER_REJECT;
+					if (parent.closest(".env-swarm, script, style, [hidden], [aria-hidden='true']")) {
+						return NodeFilter.FILTER_REJECT;
+					}
+					return NodeFilter.FILTER_ACCEPT;
+				},
+			});
+			const range = document.createRange();
+			let textNode = walker.nextNode();
+			while (textNode) {
+				range.selectNodeContents(textNode);
+				for (const rect of range.getClientRects()) {
+					if (rect.width > 0 && rect.height > 0) lineRects.push(rect);
+				}
+				textNode = walker.nextNode();
+			}
+			for (const control of scope.querySelectorAll<HTMLElement>(
+				"input:not([type='hidden']), textarea, select",
+			)) {
+				if (!control.closest("[hidden]")) lineRects.push(control.getBoundingClientRect());
+			}
+			root.dataset.textFadeLines = String(lineRects.length);
+			quietRects = lineRects.map((rect) => ({
+				left: rect.left - rootBounds.left,
+				top: rect.top - rootBounds.top,
+				right: rect.right - rootBounds.left,
+				bottom: rect.bottom - rootBounds.top,
+			}));
+		}
+
+		function quietFactor(p: Particle): number {
+			const halfW = p.w / 2 + 8;
+			const halfH = p.h / 2 + 8;
+			let factor = 1;
+			for (const rect of quietRects) {
+				const left = rect.left - halfW;
+				const right = rect.right + halfW;
+				const top = rect.top - halfH;
+				const bottom = rect.bottom + halfH;
+				const dx = Math.max(left - p.x, 0, p.x - right);
+				const dy = Math.max(top - p.y, 0, p.y - bottom);
+				const distance = Math.sqrt(dx * dx + dy * dy);
+				if (distance >= 28) continue;
+				factor = Math.min(factor, 0.08 + (distance / 28) * 0.92);
+				if (factor <= 0.08) return 0.08;
+			}
+			return factor;
+		}
+
+		function syncQuietFactors(immediate = false): void {
+			for (const p of particles) {
+				const target = quietFactor(p);
+				p.quiet = immediate ? target : p.quiet + (target - p.quiet) * 0.12;
+			}
+		}
+
+		function drawParticle(p: Particle): void {
+			if (!p.sp) return;
+			ctx.globalAlpha = p.alpha * p.quiet;
+			ctx.save();
+			ctx.translate(p.x, p.y);
+			ctx.rotate(p.rot);
+			ctx.drawImage(p.sp, -p.w / 2, -p.h / 2, p.w, p.h);
+			ctx.restore();
+		}
+
+		function drawStatic(): void {
+			ctx.clearRect(0, 0, W, H);
+			syncQuietFactors(true);
+			for (const p of particles) drawParticle(p);
+			ctx.globalAlpha = 1;
+		}
+
+		function step(): void {
+			ctx.clearRect(0, 0, W, H);
+			for (const p of particles) {
+				p.sway += p.swaySp;
+				p.rot += p.vr * 0.01;
+				p.x += p.vx + Math.sin(p.sway) * p.swayA * 0.15;
+				p.y += p.vy;
+
+				// Subtle cursor repel within ~110px.
+				if (pointer.active) {
+					const dx = p.x - pointer.x;
+					const dy = p.y - pointer.y;
+					const dist = Math.sqrt(dx * dx + dy * dy);
+					if (dist < 110 && dist > 0.001) {
+						const f = ((110 - dist) / 110) * 1.2;
+						p.x += (dx / dist) * f;
+						p.y += (dy / dist) * f;
+					}
+				}
+
+				// Wrap/respawn when leaving the top or sides.
+				if (p.y < -80) {
+					p.y = H + 40;
+					p.x = Math.random() * W;
+				}
+				if (p.x < -80) p.x = W + 40;
+				else if (p.x > W + 80) p.x = -40;
+
+				const quietTarget = quietFactor(p);
+				p.quiet += (quietTarget - p.quiet) * 0.12;
+				drawParticle(p);
+			}
+			ctx.globalAlpha = 1;
+			raf = requestAnimationFrame(step);
+		}
+
+		function onMove(e: MouseEvent): void {
+			const r = canvas.getBoundingClientRect();
+			const x = e.clientX - r.left;
+			const y = e.clientY - r.top;
+			if (x < 0 || x > W || y < 0 || y > H) {
+				pointer.active = false;
+				return;
+			}
+			pointer.x = x;
+			pointer.y = y;
+			pointer.active = true;
+		}
+
+		function refreshLayout(): void {
+			if (disposed) return;
+			const resized = sizeCanvas();
+			rebuildQuietRegions();
+			if (resized) {
+				rebuild();
+				syncQuietFactors(true);
+			}
+			if (reduced) drawStatic();
+			layoutTimer = 0;
+		}
+
+		function scheduleLayout(): void {
+			if (disposed) return;
+			if (layoutTimer) window.clearTimeout(layoutTimer);
+			layoutTimer = window.setTimeout(refreshLayout, 120);
+		}
+
+		function onResize(): void {
+			scheduleLayout();
+		}
+
+		const resizeObserver = new ResizeObserver(scheduleLayout);
+		const contentObserver = new MutationObserver(scheduleLayout);
+		function syncMotion(): void {
+			const next = isReduced();
+			if (next === reduced || disposed) return;
+			reduced = next;
+			if (reduced) {
+				cancelAnimationFrame(raf);
+				raf = 0;
+				drawStatic();
+			} else {
+				raf = requestAnimationFrame(step);
+			}
+		}
+		const motionObserver = new MutationObserver(syncMotion);
+
+		function cleanup(): void {
+			disposed = true;
+			if (raf) {
+				cancelAnimationFrame(raf);
+				raf = 0;
+			}
+			if (layoutTimer) window.clearTimeout(layoutTimer);
+			resizeObserver.disconnect();
+			contentObserver.disconnect();
+			motionObserver.disconnect();
+			motionQuery.removeEventListener("change", syncMotion);
+			window.removeEventListener("resize", onResize);
+			window.removeEventListener("mousemove", onMove);
+		}
+
+		sizeCanvas();
+		rebuildQuietRegions();
+		rebuild();
+		syncQuietFactors(true);
+		resizeObserver.observe(root);
+		motionObserver.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["data-reduced-motion"],
+		});
+		motionQuery.addEventListener("change", syncMotion);
+		if (root.parentElement) {
+			contentObserver.observe(root.parentElement, {
+				subtree: true,
+				childList: true,
+				characterData: true,
+				attributes: true,
+				attributeFilter: ["hidden"],
+			});
+		}
+		window.addEventListener("resize", onResize, { passive: true });
+		window.addEventListener("mousemove", onMove, { passive: true });
+		void document.fonts?.ready.then(scheduleLayout);
+		if (reduced) {
+			drawStatic();
+		} else {
+			raf = requestAnimationFrame(step);
+		}
+
+		return cleanup;
+	}
+
+	let disposers: (() => void)[] = [];
+	let generation = 0;
+	let spritePromise: Promise<HTMLCanvasElement[]> | null = null;
+
+	function dispose(): void {
+		generation += 1;
+		for (const stop of disposers) stop();
+		disposers = [];
+	}
+
+	function boot(): void {
+		dispose();
+		const currentGeneration = generation;
+		const roots = document.querySelectorAll<HTMLElement>(".env-swarm");
+		if (roots.length === 0) return;
+		spritePromise ??= loadSprites();
+		void spritePromise.then((sprites) => {
+			// A page can leave while its sprite images are still loading.
+			if (currentGeneration !== generation) return;
+			roots.forEach((root) => {
+				if (!root.isConnected) return;
+				let stop: (() => void) | null = null;
+				const sync = (): void => {
+					if (root.hidden) {
+						if (stop) stop();
+						stop = null;
+						return;
+					}
+					if (!stop) stop = start(root, sprites);
+				};
+				const observer = new MutationObserver(sync);
+				observer.observe(root, { attributes: true, attributeFilter: ["hidden"] });
+				sync();
+
+				disposers.push(() => {
+					observer.disconnect();
+					if (stop) stop();
+					stop = null;
+				});
+			});
+		});
+	}
+
+	document.addEventListener("astro:before-swap", dispose);
+	document.addEventListener("astro:page-load", boot);
+	window.addEventListener("pagehide", dispose);
+	window.addEventListener("pageshow", boot);
+	boot();
+</script>

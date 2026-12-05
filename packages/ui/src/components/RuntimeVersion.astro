@@ -1,0 +1,42 @@
+---
+export interface Props {
+  className?: string;
+}
+
+const className = Astro.props.className ?? "footer-version";
+---
+
+<small class={className} data-runtime-version aria-live="polite">version</small>
+
+<script>
+  const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+  async function showDeployedVersion() {
+    try {
+      const response = await fetch("/version", {
+        cache: "no-store",
+        credentials: "omit",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) return;
+
+      const manifest: unknown = await response.json();
+      if (
+        typeof manifest !== "object" ||
+        manifest === null ||
+        !("service" in manifest) ||
+        manifest.service !== "relay" ||
+        !("version" in manifest) ||
+        typeof manifest.version !== "string" ||
+        !versionPattern.test(manifest.version)
+      ) return;
+
+      document.querySelectorAll<HTMLElement>("[data-runtime-version]")
+        .forEach((node) => { node.textContent = `v${manifest.version}`; });
+    } catch {
+      // Keep the honest, non-numeric fallback when the manifest is unreachable.
+    }
+  }
+
+  void showDeployedVersion();
+</script>
