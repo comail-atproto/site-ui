@@ -21,7 +21,7 @@ jobs:
           node-version: '26.12.1'
       - name: Install test dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Check the rendered source links
+      - name: Check source links and the theme default
         run: npm test
       - name: Reproduce the package
         run: |
