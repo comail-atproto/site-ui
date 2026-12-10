@@ -175,6 +175,19 @@ export interface CanAddDomainStatus {
   target: string;
 }
 
+export interface AccountDeletionStatusResponse {
+  pending: boolean;
+  requestedAt?: string;
+  cooldownEndsAt?: string;
+  reason?: string;
+}
+
+export interface DomainsListResponse {
+  domains: DomainSummary[];
+  hasOperatorLabel: boolean;
+  labelsKnown: boolean;
+}
+
 // Envelope metadata only (no subject or body). Timestamps are RFC 3339 UTC.
 export interface SentEmailRow {
   recipient: string;
@@ -229,6 +242,31 @@ export interface SuppressionsResponse {
 }
 
 // Exactly one of from/to/subject/header is set; `header` also uses `value`.
+export interface RuleCondSpec {
+  from?: string;
+  to?: string;
+  subject?: string;
+  header?: string;
+  value?: string;
+}
+
+export interface RuleRow {
+  id: string;
+  position: number;
+  dest: string;
+  conds: RuleCondSpec[];
+  enabled: boolean;
+}
+
+export interface RuleSpec {
+  dest: string;
+  conds: RuleCondSpec[];
+  enabled: boolean;
+}
+
+export interface RulesResponse {
+  rules: RuleRow[];
+}
 
 export interface ReputationOverall {
   window: string;
@@ -339,6 +377,19 @@ export interface DomainDetailTestResult {
   state: string;
 }
 
+export type EnrollResumeState =
+  | "needs-contact-step"
+  | "needs-domain-entry"
+  | "needs-attestation-publish"
+  | "complete";
+
+export interface EnrollResumeResponse {
+  state: EnrollResumeState;
+  did?: string;
+  handle?: string;
+  domain?: string;
+}
+
 export interface PublishAttestationResponse {
   authorize_url: string;
 }
@@ -432,6 +483,34 @@ export interface CreateAPIKeyResponse {
   scopeDomain?: string;
   allDomains: boolean;
   // Plaintext key returned once on creation and omitted from list responses.
+  apiKey: string;
+}
+
+export interface AppPasswordRow {
+  id: string;
+  name: string;
+  created: string;
+  lastUsed?: string;
+}
+
+export interface AppPasswordsResponse {
+  appPasswords: AppPasswordRow[];
+}
+
+export interface CreateAppPasswordRequest {
+  name: string;
+}
+
+export interface CreateAppPasswordResponse {
+  id: string;
+  name: string;
+  created: string;
+  // Plaintext app-password returned once on creation.
+  appPassword: string;
+}
+
+export interface RegenerateResponse {
+  domain: string;
   apiKey: string;
 }
 

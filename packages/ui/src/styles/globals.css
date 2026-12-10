@@ -1010,6 +1010,12 @@ button.btn-danger:disabled {
 	margin-top: 0;
 }
 
+@media (max-width: 520px) {
+	.page { padding: 2rem 1.5rem 2rem; }
+	.lede { font-size: var(--t-m); margin-bottom: 1rem; }
+	.section { margin-top: 1.25rem; padding-top: 0.75rem; }
+}
+
 /* DNS setup statuses share the console's compact, outlined label style. */
 .dns-status {
 	display: inline-flex;
