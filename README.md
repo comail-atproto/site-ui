@@ -28,10 +28,10 @@ The GitHub-hosted check runs the same pack command and verifies `SHA256SUMS`
 with read-only permissions and no configured secrets. No install, build,
 registry token or Branding checkout is needed to create the archive.
 
-Expected SHA-256: `eaa1ba4a61615bdd062d2bdf576f2e90beefa3535bf65f2794ff9c8cb736cada`.
+Expected SHA-256: `ff6c154462423042a726fd84bd54c46670162ece7f626dc27da17960c8a69daf`.
 
 Expected npm integrity:
-`sha512-b7YaMmuXxLkOzAJh29RJxiqhe6fYAkbSCc2DQEj6i9+XjYaPoqM0+lYfEAgyj43NIRiqe4Ims9bUQNaLwlKPCg==`.
+`sha512-hgaKB8o9w/RlJUde1P1CYEGXrXw23Qz86yClLEHe7WaRCenPOjX0eGb71RzccOMLzgSEZiCLfQBr+njeroY0eQ==`.
 
 Install the release tarball as a direct dependency.
 
