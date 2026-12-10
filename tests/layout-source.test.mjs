@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 for (const [page, expected] of [
-  ["index.html", "https://github.com/comail-atproto/site-ui"],
+  ["source/index.html", "https://github.com/comail-atproto/site-ui"],
   ["override/index.html", "https://github.com/comail-atproto/inbox"],
 ]) {
   test(`the built ${page} uses the expected Source link`, () => {

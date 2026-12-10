@@ -47,11 +47,21 @@ This direct tarball dependency works without registry authentication. Keep its
 integrity in the consumer lockfile. Existing imports such as
 `@comail/site-ui/theme` and `@comail/site-ui/layouts/Layout.astro` stay the same.
 
-## Test the source link
+## Test the fixture
 
 Run `npm ci --ignore-scripts --no-audit --no-fund` and `npm test`. The test builds
-two Astro pages. It checks that the default Source link points here and that
-`sourceHref` lets an application link to its own repository.
+a fixture site and checks the theme registry. The fixture's `index.html` renders a
+stand-in for the Comail marketing homepage — topbar, hero with the mascot and
+tagline, relay band, letter features and footer — so a theme can be reviewed in a
+browser. `source/` and `override/` check that the default Source link points here
+and that `sourceHref` lets an application link to its own repository.
+
+Themes are selected at build time, so review one by rebuilding the fixture with
+the theme set and opening `tests/fixture/dist/index.html`:
+
+```sh
+PUBLIC_COMAIL_THEME=mxmas npm test
+```
 
 Applications can override the link without changing other layout options:
 
