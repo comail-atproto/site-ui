@@ -13,6 +13,9 @@ Version 0.0.9 uses the ordinary theme by default. Applications can still set
 Version 0.0.10 adds the winter `mxmas` theme and its snowflake sprite artwork.
 Applications select it with `PUBLIC_COMAIL_THEME=mxmas`.
 
+Version 0.0.11 enlarges the mxmas mascot to 710 by 630 pixels, the same width
+as the other mascots, so it stays sharp on high-density screens.
+
 ## Package
 
 Run the pack command from the repository root. CI runs the same command to check
@@ -28,7 +31,7 @@ Install the release tarball as a direct dependency.
 ```json
 {
   "dependencies": {
-    "@comail/site-ui": "https://github.com/comail-atproto/site-ui/releases/download/v0.0.10/comail-atproto-site-ui-0.0.10.tgz"
+    "@comail/site-ui": "https://github.com/comail-atproto/site-ui/releases/download/v0.0.11/comail-atproto-site-ui-0.0.11.tgz"
   }
 }
 ```
