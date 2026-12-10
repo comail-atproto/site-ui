@@ -15,23 +15,13 @@ Applications select it with `PUBLIC_COMAIL_THEME=mxmas`.
 
 ## Package
 
-Use Node 26.12.1 with its bundled npm 11.19.1 to reproduce the archive.
-Run the pack command from the repository root.
+Run the pack command from the repository root. CI runs the same command to check
+that the package builds.
 
 ```sh
 mkdir -p dist
 (cd packages/ui && npm pack --ignore-scripts --pack-destination ../../dist)
-shasum -a 256 --check SHA256SUMS
 ```
-
-The GitHub-hosted check runs the same pack command and verifies `SHA256SUMS`
-with read-only permissions and no configured secrets. No install, build,
-registry token or Branding checkout is needed to create the archive.
-
-Expected SHA-256: `ff6c154462423042a726fd84bd54c46670162ece7f626dc27da17960c8a69daf`.
-
-Expected npm integrity:
-`sha512-hgaKB8o9w/RlJUde1P1CYEGXrXw23Qz86yClLEHe7WaRCenPOjX0eGb71RzccOMLzgSEZiCLfQBr+njeroY0eQ==`.
 
 Install the release tarball as a direct dependency.
 

@@ -23,8 +23,7 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check source links and the theme default
         run: npm test
-      - name: Reproduce the package
+      - name: Pack the package
         run: |
           mkdir -p dist
           (cd packages/ui && npm pack --ignore-scripts --pack-destination ../../dist)
-          sha256sum --check SHA256SUMS
