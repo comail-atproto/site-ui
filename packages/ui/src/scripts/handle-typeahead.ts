@@ -96,7 +96,7 @@ function init(form: HTMLFormElement): void {
     controller?.abort();
     version++;
     results.removeAttribute("data-open");
-    results.innerHTML = "";
+    results.replaceChildren();
     selectedIndex = -1;
     currentActors = [];
     input!.setAttribute("aria-expanded", "false");
@@ -113,7 +113,7 @@ function init(form: HTMLFormElement): void {
 
   function render(actors: ActorSuggestion[]): void {
     currentActors = actors;
-    results.innerHTML = "";
+    results.replaceChildren();
     if (!actors.length) {
       close();
       return;
@@ -133,18 +133,13 @@ function init(form: HTMLFormElement): void {
       img.src = optimizedAvatar || originalAvatar || FALLBACK_AVATAR;
       img.loading = "lazy";
       img.referrerPolicy = "no-referrer";
-      let showingOriginal = !optimizedAvatar;
-      let showingFallback = !optimizedAvatar && !originalAvatar;
+      const fallbacks = [
+        ...(optimizedAvatar && originalAvatar ? [originalAvatar] : []),
+        ...(optimizedAvatar || originalAvatar ? [FALLBACK_AVATAR] : []),
+      ];
       img.addEventListener("error", () => {
-        if (!showingOriginal && originalAvatar) {
-          showingOriginal = true;
-          img.src = originalAvatar;
-          return;
-        }
-        if (!showingFallback) {
-          showingFallback = true;
-          img.src = FALLBACK_AVATAR;
-        }
+        const next = fallbacks.shift();
+        if (next) img.src = next;
       });
       row.appendChild(img);
 
@@ -184,8 +179,10 @@ function init(form: HTMLFormElement): void {
       else r.removeAttribute("aria-selected");
     });
     const sel = rows[selectedIndex];
-    if (sel) input!.setAttribute("aria-activedescendant", sel.id);
-    if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: "nearest" });
+    if (sel) {
+      input!.setAttribute("aria-activedescendant", sel.id);
+      sel.scrollIntoView?.({ block: "nearest" });
+    }
   }
 
   function fetchAndRender(q: string): void {
