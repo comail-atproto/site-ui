@@ -15,3 +15,8 @@ test("an application can still select the Halloween theme", () => {
   const env = { ...process.env, PUBLIC_COMAIL_THEME: "halloween" };
   assert.equal(execFileSync(process.execPath, ["--input-type=module", "-e", script], { cwd, env, encoding: "utf8" }), "halloween");
 });
+
+test("an application can select the winter mxmas theme", () => {
+  const env = { ...process.env, PUBLIC_COMAIL_THEME: "mxmas" };
+  assert.equal(execFileSync(process.execPath, ["--input-type=module", "-e", script], { cwd, env, encoding: "utf8" }), "mxmas");
+});

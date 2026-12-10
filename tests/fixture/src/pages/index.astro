@@ -1,4 +1,1056 @@
 ---
-import Layout from "../../../../packages/ui/src/layouts/Layout.astro";
+// Visual fixture. This page mirrors the marketing homepage in comail-web
+// (src/components/InboxMarketing.astro) so a theme change can be reviewed
+// in a browser, not just asserted in a unit test. It is a stand-in, not an
+// import: this package must not depend on comail-web. Sections and copy
+// track that homepage; the account/session scripting does not.
+//
+// Build with a theme to review it, e.g.
+//   PUBLIC_COMAIL_THEME=mxmas npm test
+// then open tests/fixture/dist/index.html. Artwork and sprites come from
+// packages/ui/public, wired up in tests/fixture/astro.config.mjs.
+import MarketingLayout from "../../../../packages/ui/src/layouts/MarketingLayout.astro";
+import EnvelopeSwarm from "../../../../packages/ui/src/components/EnvelopeSwarm.astro";
+import Wordmark from "../../../../packages/ui/src/components/Wordmark.astro";
+import { theme } from "../../../../packages/ui/src/theme/index.ts";
+
+const cammie = theme.assets.cammie;
+
+// The letters use the active theme's mascot as their stamp artwork; the
+// real homepage stamps three separate drawings.
+const letters = [
+  {
+    tone: "window",
+    title: "More than an inbox",
+    body: "Email, contacts, calendar, and files in one place. Importing your old accounts is coming later.",
+  },
+  {
+    tone: "newsletter",
+    title: "Use Inbox in your browser",
+    body: "Use our web app in your browser. Support for other mail apps and moving between providers still needs testing.",
+  },
+  {
+    tone: "airmail",
+    title: "Your data stays yours",
+    body: "No advertising. We don’t sell your data or use it to train AI.",
+  },
+];
 ---
-<Layout title="Source link test"><p>Fixture page.</p></Layout>
+
+<MarketingLayout
+  title="comail - Email that’s yours"
+  description="A personal inbox for your Atmosphere account."
+>
+  <div class="fold-wrap">
+    <EnvelopeSwarm />
+
+    <header class="topbar">
+      <a class="brand" href="https://comail.at" aria-label="comail home">
+        <img src={cammie.static} alt="" width="40" height="29" decoding="async" />
+        <span class="mark"><Wordmark /></span>
+      </a>
+      <p class="relay-hint">
+        Sending email from an app? <a href="https://build.comail.at">comail for builders</a>
+      </p>
+      <nav class="topnav" aria-label="primary">
+        <a class="active" href="https://comail.at" aria-current="page">Inbox</a>
+        <a href="https://build.comail.at">Builders</a>
+        <a href="https://docs.comail.at/docs">Docs</a>
+      </nav>
+    </header>
+
+    <div class="hero-stage">
+      <div class="shell fold">
+        <section class="hero">
+          <div class="hero-copy">
+            <h1 class="hero-title">Email that’s <em>yours.</em></h1>
+            <p class="hero-lede">A personal inbox for your Atmosphere account.</p>
+            <p class="hero-coop">
+              Your mailbox lives in private Spaces on a supported personal data server (PDS).
+              <strong><a href="https://docs.comail.at/docs/inbox-storage">See how Inbox stores your mail.</a></strong>
+            </p>
+          </div>
+
+          <div class="hero-action">
+            <figure class="hero-cammie">
+              <span class="bubble">{theme.copy.mascotTagline}</span>
+              <img
+                src={cammie.hero}
+                alt="Cammie, the comail mascot"
+                width="210"
+                height="154"
+                decoding="async"
+              />
+            </figure>
+
+            <div class="signin">
+              <a class="btn signin-btn" href="https://inbox.comail.at/login"
+                >Login with Atmosphere <span aria-hidden="true">&#8594;</span></a
+              >
+              <p class="signin-help">
+                Sign in to open your inbox or join the waitlist.
+                <a href="https://docs.comail.at/docs">Help with signing in</a>
+              </p>
+              <p class="signin-fine">
+                Use your Bluesky or other AT Protocol handle, or your Comail email address.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <a class="scrollcue" href="#flywheel">
+          <span>How we send your mail</span>
+          <span class="chev" aria-hidden="true">&#8595;</span>
+        </a>
+      </div>
+    </div>
+
+    <main class="shell">
+      <section class="band" id="flywheel" aria-label="how we send your mail">
+        <div class="band-head">
+          <h2>Your mail uses our shared relay.</h2>
+          <p>
+            The relay sends your mail to other email providers. Inbox and apps built on Comail
+            use the same servers.
+          </p>
+        </div>
+        <div class="cycle">
+          <div class="node">
+            <span class="k">Write an email</span>
+            <p>Send from your inbox. Comail checks your sending address and signs the message.</p>
+          </div>
+          <span class="arrow" aria-hidden="true"></span>
+          <div class="node pool">
+            <span class="k">Sent by Comail</span>
+            <p>Our shared servers send it to the recipient's email provider.</p>
+          </div>
+          <span class="arrow" aria-hidden="true"></span>
+          <div class="node">
+            <span class="k">Build trust over time</span>
+            <p>Sending mail that people want helps those providers trust our servers.</p>
+          </div>
+        </div>
+        <p class="cycle-note">
+          Recipients' email providers still decide whether a message goes to the inbox or spam.
+        </p>
+      </section>
+
+      <section class="band" aria-label="what you get">
+        <div class="band-head">
+          <h2>A personal inbox you control.</h2>
+        </div>
+        <div class="features">
+          <article class="feature envelope">
+            <svg class="closed-flap" viewBox="0 0 520 110" preserveAspectRatio="none" aria-hidden="true"
+              ><path d="M0 0H520L278 98Q260 106 242 98Z" /></svg
+            >
+            <div class="postage" aria-hidden="true">
+              <span class="mail-stamp"
+                ><img src={cammie.static} alt="" width="44" height="32" loading="lazy" /></span
+              >
+            </div>
+            <div class="letter-content">
+              <h3>Your account. Your space.</h3>
+              <p>
+                Use your Atmosphere account with a PDS that supports private Spaces. Inbox uses
+                those Spaces for mail, contacts, calendar, and files.
+              </p>
+            </div>
+          </article>
+
+          {letters.map((letter) => (
+            <article class={`feature ${letter.tone}`}>
+              <div class="mail-paper">
+                <div class="postage" aria-hidden="true">
+                  <span class="mail-lines"><i></i><i></i><i></i></span>
+                  <svg class="cancel-lines" viewBox="0 0 100 40"
+                    ><path d="M0 8Q12 1 24 8T48 8T72 8T96 8M0 18Q12 11 24 18T48 18T72 18T96 18M0 28Q12 21 24 28T48 28T72 28T96 28" /></svg
+                  >
+                  <span class="mail-stamp"
+                    ><img src={cammie.static} alt="" width="45" loading="lazy" /></span
+                  >
+                </div>
+                <div class="letter-content">
+                  <h3>{letter.title}</h3>
+                  <p>{letter.body}</p>
+                </div>
+                <div class="postal-barcode" aria-hidden="true"></div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span><b>comail</b>, personal email on AT Protocol</span>
+      <nav class="foot-links" aria-label="footer">
+        <a href="/terms">Terms</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/aup">Acceptable use</a>
+        <a href="https://docs.comail.at/docs">Docs</a>
+        <a href="https://status.atmos.email">Status</a>
+      </nav>
+      <span>Atmosphere Mail LLC</span>
+    </footer>
+  </div>
+</MarketingLayout>
+
+<style>
+  .shell {
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 3rem;
+  }
+
+  .fold-wrap {
+    font-family: var(--font-body);
+    position: relative;
+    isolation: isolate;
+  }
+  .topbar,
+  .hero-stage,
+  main.shell,
+  footer.foot {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The bars span the viewport; content shells cap at 1400px. */
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.9rem 1.75rem;
+    padding: 1.6rem 3rem 1.4rem;
+  }
+  .topbar > .brand {
+    justify-self: start;
+  }
+  .topbar > .relay-hint {
+    justify-self: center;
+    text-align: center;
+  }
+  .relay-hint {
+    margin: 0;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .relay-hint a {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 2px solid var(--brand-yellow);
+    padding-bottom: 3px;
+  }
+  .relay-hint a:hover {
+    color: var(--accent-ink);
+    border-bottom-color: var(--accent-ink);
+  }
+
+  .topbar > .topnav {
+    justify-self: end;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .brand img {
+    height: 2rem;
+    width: auto;
+    image-rendering: -webkit-optimize-contrast;
+  }
+  .mark {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .brand:hover .mark {
+    color: var(--accent-ink);
+  }
+
+  .topnav {
+    display: flex;
+    align-items: baseline;
+    gap: 1.6rem;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    font-size: var(--t-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--muted);
+    margin: 0;
+    padding: 0;
+    border-bottom: none;
+  }
+  .topnav a {
+    color: var(--muted);
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+  .topnav a:hover {
+    color: var(--accent-ink);
+    border-bottom-color: var(--accent-ink);
+  }
+  .topnav a.active {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  .fold {
+    position: relative;
+    min-height: calc(100vh - 5rem);
+    display: flex;
+    flex-direction: column;
+  }
+  .hero {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 4rem;
+    align-items: center;
+    padding: 1.5rem 0 2rem;
+  }
+  .hero-copy {
+    min-width: 0;
+    max-width: 30rem;
+  }
+  h1.hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 3.2vw + 1.2rem, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    margin: 0 0 1.1rem;
+    color: var(--ink);
+    overflow-wrap: break-word;
+  }
+  h1.hero-title em {
+    font-style: italic;
+    color: var(--accent-ink);
+  }
+  .hero-lede {
+    font-size: var(--t-l);
+    color: var(--ink);
+    line-height: 1.5;
+    margin: 0 0 1rem;
+  }
+  .hero-coop {
+    font-size: var(--t-s);
+    color: var(--muted);
+    line-height: 1.55;
+    margin: 0 0 2rem;
+    max-width: 32em;
+  }
+  .hero-coop strong {
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+
+  .signin {
+    max-width: 30rem;
+  }
+  .signin-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    flex: 0 0 auto;
+    padding: 0.7rem 1.6rem;
+    font-size: var(--t-s);
+    border-radius: 3px;
+    background: var(--accent-ink);
+    border-color: var(--accent-ink);
+    color: var(--bg);
+  }
+  .signin-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .signin-help {
+    font-size: var(--t-s);
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 1rem 0 0;
+    max-width: 30em;
+  }
+  .signin-help a {
+    color: var(--muted);
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1px;
+  }
+  .signin-help a:hover {
+    color: var(--accent-ink);
+    text-decoration-color: var(--accent-ink);
+  }
+  .signin-fine {
+    font-size: var(--t-xs);
+    color: var(--muted);
+    opacity: 0.85;
+    margin: 0.5rem 0 0;
+  }
+
+  .hero-cammie {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+    margin: 0;
+  }
+  .hero-cammie img {
+    width: min(320px, 82%);
+    height: auto;
+    image-rendering: -webkit-optimize-contrast;
+  }
+  .bubble {
+    position: relative;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    padding: 0.4rem 0.85rem;
+    border-radius: 13px;
+    white-space: nowrap;
+    transform: rotate(-2.5deg);
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: 62%;
+    transform: translateX(-50%);
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid var(--ink);
+  }
+
+  .scrollcue {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0 1.4rem;
+    font-size: var(--t-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .scrollcue:hover {
+    color: var(--accent-ink);
+  }
+  .scrollcue .chev {
+    font-family: 'JetBrains Mono', 'Menlo', monospace;
+    font-size: 1rem;
+    line-height: 1;
+    animation: cue-bob 2s ease-in-out infinite;
+  }
+  @keyframes cue-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scrollcue .chev {
+      animation: none;
+    }
+  }
+
+  .band {
+    padding: 3.5rem 0 0;
+  }
+  .band-head {
+    margin: 0 0 1.8rem;
+    max-width: 40rem;
+  }
+  .band-head h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.5rem, 1.6vw + 1rem, 1.9rem);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin: 0 0 0.5rem;
+    color: var(--ink);
+  }
+  .band-head p {
+    font-size: var(--t-s);
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .cycle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+  .node {
+    padding: 0.35rem 0.25rem 0.5rem;
+  }
+  .node .k {
+    display: block;
+    font-family: 'JetBrains Mono', 'Menlo', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-ink);
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent);
+  }
+  .node.pool .k {
+    border-bottom-color: var(--brand-yellow);
+  }
+  .node p {
+    font-size: var(--t-s);
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0;
+  }
+  .arrow {
+    align-self: center;
+    color: var(--accent);
+  }
+  .arrow::before {
+    content: "\2192";
+    font-family: 'JetBrains Mono', 'Menlo', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .cycle-note {
+    font-size: var(--t-xs);
+    font-style: italic;
+    color: var(--muted);
+    margin: 1.5rem 0 0;
+  }
+
+  /* Letters are paper-coloured in every theme: the featured objects read
+     the same on the default and seasonal palettes, while the surrounding
+     page repaints with the theme. */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.4rem 2.6rem;
+    max-width: 1120px;
+    margin: 2.75rem auto 0;
+    padding: 0 0.75rem 1rem;
+    align-items: start;
+  }
+  .feature {
+    --paper: #fff7e3;
+    --stamp: #edd678;
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    color: #163e39;
+    background: var(--paper);
+    border: 1px solid #d3c8aa;
+    border-radius: 3px;
+    transform: rotate(-1.3deg);
+    filter: drop-shadow(0 9px 9px #001d1d30);
+    transition: translate 180ms ease, filter 180ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .feature:hover {
+      translate: 0 -5px;
+      filter: drop-shadow(0 14px 12px #001d1d40);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .feature {
+      transition: none;
+    }
+    .feature:hover {
+      translate: none;
+    }
+  }
+
+  .closed-flap {
+    transform-origin: top;
+  }
+  .mail-paper {
+    position: relative;
+    min-height: 302px;
+    padding: 28px 33px 47px;
+  }
+  .postage {
+    position: relative;
+    height: 62px;
+    margin-bottom: 15px;
+  }
+  .mail-lines {
+    display: grid;
+    gap: 5px;
+    width: 80px;
+    padding-top: 3px;
+  }
+  .mail-lines i {
+    height: 1px;
+    background: #163e3940;
+  }
+  .mail-lines i:first-child {
+    height: 2px;
+  }
+  .mail-lines i:nth-child(2) {
+    width: 80%;
+  }
+  .mail-lines i:nth-child(3) {
+    width: 53%;
+  }
+  .cancel-lines {
+    position: absolute;
+    right: 34px;
+    top: 10px;
+    width: 94px;
+    height: 36px;
+    fill: none;
+    stroke: #48685f;
+    stroke-width: 1;
+    opacity: 0.25;
+    transform: rotate(-7deg);
+  }
+  .mail-stamp {
+    position: absolute;
+    right: -9px;
+    top: -8px;
+    display: grid;
+    place-items: center;
+    width: 61px;
+    height: 69px;
+    background: #fff7df;
+    transform: rotate(7deg);
+    isolation: isolate;
+    mask: linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat,
+      radial-gradient(circle, #000 2.6px, transparent 3px) 0 0 / 7px 7px repeat;
+  }
+  .mail-stamp::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    background: var(--stamp);
+    border: 1px solid #163e3925;
+    z-index: -1;
+  }
+  .mail-stamp img {
+    width: 45px;
+    height: auto;
+    max-height: 53px;
+    object-fit: contain;
+  }
+  .letter-content {
+    position: relative;
+    z-index: 3;
+  }
+  .feature h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    color: inherit;
+    margin: 0 0 13px;
+  }
+  .feature p {
+    font-size: 1rem;
+    color: inherit;
+    line-height: 1.5;
+    max-width: 390px;
+    margin: 0;
+  }
+  .postal-barcode {
+    position: absolute;
+    bottom: 15px;
+    left: 33px;
+    width: 88px;
+    height: 12px;
+    opacity: 0.28;
+    background: repeating-linear-gradient(90deg, #163e39 0 1px, transparent 1px 4px, #163e39 4px 6px, transparent 6px 8px, #163e39 8px 9px, transparent 9px 13px, #163e39 13px 15px, transparent 15px 18px);
+  }
+  .feature.window {
+    background: linear-gradient(160deg, #fff9e6, #f1e7cb);
+  }
+  .window .mail-paper {
+    padding: 27px 30px 40px;
+  }
+  .window .letter-content {
+    max-width: 400px;
+    padding: 17px 20px 19px;
+    background: #fffff37a;
+    border: 1px solid #b6bca780;
+    border-radius: 9px;
+    box-shadow: inset 1px 2px 4px #6c796c15, 0 1px 0 #fff9e9;
+  }
+  .window h3 {
+    font-size: 1.4375rem;
+    margin-bottom: 9px;
+  }
+  .window p {
+    font-size: 0.9375rem;
+  }
+  .window .postal-barcode {
+    left: auto;
+    right: 28px;
+    bottom: 11px;
+  }
+  .feature.envelope {
+    --stamp: #b8d9c9;
+    margin-top: 10px;
+    min-height: 310px;
+    padding: 143px 34px 34px;
+    background: linear-gradient(110deg, #d6e7db, #dfece0 48%, #d2e3d6);
+    border-color: #afc9b8;
+    box-shadow: inset 0 1px 0 #ffffff90;
+    overflow: hidden;
+    transform: rotate(1.1deg);
+  }
+  .closed-flap {
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: calc(100% + 2px);
+    height: 112px;
+    fill: #e7efe1;
+    stroke: #a9c2ae;
+    stroke-width: 1.4;
+    filter: drop-shadow(0 3px 1px #6e92791c);
+  }
+  .envelope .postage {
+    position: absolute;
+    top: 78px;
+    right: calc(50% - 24px);
+    width: 48px;
+    height: 57px;
+    margin: 0;
+  }
+  .envelope .mail-stamp {
+    inset: 0;
+    width: 48px;
+    height: 57px;
+    transform: rotate(-4deg);
+  }
+  .envelope .mail-stamp img {
+    width: 35px;
+  }
+  .envelope .letter-content {
+    max-width: 400px;
+    margin: 0 auto;
+  }
+  .feature.newsletter {
+    --paper: #f5e7bc;
+    --stamp: #f3d29f;
+    border-color: #c6ac77;
+    transform: rotate(0.7deg);
+  }
+  .newsletter .postage::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: calc(100% - 85px);
+    border-bottom: 3px double #7a724e45;
+  }
+  .newsletter .letter-content {
+    border-left: 1px solid #b49f6c50;
+    padding-left: 22px;
+  }
+  .newsletter .postal-barcode {
+    left: auto;
+    right: 25px;
+    bottom: 9px;
+    z-index: 1;
+  }
+  .feature.airmail {
+    --stamp: #c0dbe6;
+    margin-top: 10px;
+    border: 0;
+    padding: 8px;
+    background: repeating-linear-gradient(132deg, #7daebc 0 13px, #faf6e9 13px 26px, #ca8b78 26px 39px, #faf6e9 39px 52px);
+    transform: rotate(-1.2deg);
+  }
+  .airmail .mail-paper {
+    min-height: 294px;
+    padding: 20px 25px 43px;
+    background: linear-gradient(174deg, #f6f9ef, #e8eee8);
+    box-shadow: inset 0 0 0 1px #b0c6bc70;
+  }
+  .airmail .letter-content {
+    border-left: 1px solid #6b8f7c30;
+    padding-left: 20px;
+    margin-left: 10px;
+  }
+  .airmail .postal-barcode {
+    left: 25px;
+    bottom: 17px;
+  }
+  @media (max-width: 1000px) {
+    .features {
+      gap: 2.8rem 1.6rem;
+      padding-inline: 0;
+    }
+    .feature h3 {
+      font-size: 1.375rem;
+    }
+    .window .mail-paper {
+      padding-inline: 20px;
+    }
+    .window .letter-content {
+      padding: 14px;
+    }
+    .feature.envelope {
+      padding-inline: 26px;
+    }
+    .newsletter .letter-content {
+      padding-left: 14px;
+    }
+    .airmail .letter-content {
+      padding-left: 12px;
+      margin-left: 0;
+    }
+  }
+  @media (max-width: 700px) {
+    .features {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      margin-top: 2.5rem;
+      padding-inline: 3px;
+    }
+    .feature {
+      transform: none !important;
+      margin-top: 0 !important;
+    }
+    .mail-paper {
+      padding: 20px 22px 34px;
+      min-height: 0;
+    }
+    .postage {
+      height: 56px;
+      margin-bottom: 10px;
+    }
+    .mail-stamp {
+      width: 57px;
+      height: 65px;
+    }
+    .mail-stamp img {
+      width: 41px;
+    }
+    .window .mail-paper {
+      padding: 20px 17px 32px;
+      min-height: 0;
+    }
+    .window .letter-content {
+      padding: 14px;
+    }
+    .feature.envelope {
+      padding: 112px 26px 26px;
+      min-height: 0;
+    }
+    .closed-flap {
+      height: 82px;
+    }
+    .envelope .postage {
+      top: 48px;
+    }
+    .airmail .mail-paper {
+      padding: 18px 17px 36px;
+      min-height: 0;
+    }
+  }
+
+  footer.foot {
+    margin: 3.5rem 0 0;
+    max-width: none;
+    padding: 1.4rem 3rem 2rem;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.5rem 1.75rem;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  footer.foot > :first-child {
+    justify-self: start;
+  }
+  footer.foot > :last-child {
+    justify-self: end;
+  }
+  footer.foot b {
+    color: var(--ink);
+  }
+  .foot-links {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .foot-links a {
+    color: var(--muted);
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1px;
+  }
+  .foot-links a:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 1400px) {
+    .topbar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+  }
+
+  @media (max-width: 940px) {
+    .shell {
+      padding: 0 2rem;
+    }
+    .topbar {
+      grid-template-columns: auto 1fr;
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+    .topbar > .relay-hint {
+      display: none;
+    }
+    footer.foot {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      padding-left: 2rem;
+      padding-right: 2rem;
+      text-align: center;
+    }
+    footer.foot > :first-child,
+    footer.foot > :last-child {
+      justify-self: center;
+    }
+    .fold {
+      min-height: 0;
+    }
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding: 1rem 0 2rem;
+    }
+    .hero-cammie {
+      order: -1;
+    }
+    .hero-cammie img {
+      width: 170px;
+    }
+    .hero-copy {
+      max-width: none;
+    }
+    .cycle {
+      grid-template-columns: 1fr;
+      gap: 1.4rem;
+    }
+    .arrow {
+      justify-self: center;
+    }
+    .arrow::before {
+      content: "\2193";
+    }
+    .scrollcue {
+      display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .shell {
+      padding: 0 1.35rem;
+    }
+    .topbar {
+      gap: 0.5rem;
+      padding: 0.7rem 0.625rem;
+    }
+    .topnav {
+      gap: 0.75rem;
+      font-size: clamp(0.6875rem, 3vw, 0.75rem);
+      letter-spacing: 0.04em;
+    }
+    .brand {
+      gap: 0.35rem;
+    }
+    .brand img {
+      height: 1.5rem;
+    }
+    .mark {
+      font-size: clamp(1.15rem, 5vw, 1.5rem);
+    }
+    footer.foot {
+      padding-left: 1.35rem;
+      padding-right: 1.35rem;
+    }
+  }
+
+  /* Hero layout: info left, mascot + action right. */
+  @media (min-width: 941px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+      gap: 3.5rem;
+      align-items: center;
+    }
+  }
+  .hero-action {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.2rem;
+    width: 100%;
+    max-width: 24rem;
+    margin: 0 auto;
+    min-width: 0;
+  }
+  .hero-action .hero-cammie {
+    align-self: center;
+    gap: 0.85rem;
+    margin: 0;
+  }
+  .hero-action .hero-cammie img {
+    width: min(210px, 66%);
+  }
+  .hero-action .signin {
+    max-width: none;
+    width: 100%;
+  }
+  @media (max-width: 940px) {
+    .hero-action {
+      max-width: 26rem;
+    }
+    .hero-action .hero-cammie img {
+      width: 150px;
+    }
+  }
+  @media (max-width: 560px) {
+    .hero {
+      gap: 1rem;
+      padding-top: 0.5rem;
+    }
+    .hero-coop {
+      margin-bottom: 0;
+    }
+    .hero-action {
+      gap: 0.75rem;
+    }
+    .hero-action .hero-cammie {
+      gap: 0.5rem;
+    }
+    .hero-action .hero-cammie img {
+      width: 110px;
+    }
+  }
+</style>

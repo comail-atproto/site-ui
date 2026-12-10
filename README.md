@@ -10,6 +10,9 @@ private registry setting and retains the existing artwork and licenses.
 Version 0.0.9 uses the ordinary theme by default. Applications can still set
 `PUBLIC_COMAIL_THEME=halloween` for the seasonal theme.
 
+Version 0.0.10 adds the winter `mxmas` theme and its snowflake sprite artwork.
+Applications select it with `PUBLIC_COMAIL_THEME=mxmas`.
+
 ## Package
 
 Use Node 26.12.1 with its bundled npm 11.19.1 to reproduce the archive.
@@ -25,17 +28,17 @@ The GitHub-hosted check runs the same pack command and verifies `SHA256SUMS`
 with read-only permissions and no configured secrets. No install, build,
 registry token or Branding checkout is needed to create the archive.
 
-Expected SHA-256: `5141f6868c10c3682ef95704ed4f4f8c7a3a7946568d7ae1ab99e0c0497232d5`.
+Expected SHA-256: `ff6c154462423042a726fd84bd54c46670162ece7f626dc27da17960c8a69daf`.
 
 Expected npm integrity:
-`sha512-qXy6hqJ/36334+jSdkkSt8v+PFtx/gZpfwNYq7nFSd/MXscBDF2wddaX6FCJvRiiBbYdAv0UaDqVftFhApE/6Q==`.
+`sha512-hgaKB8o9w/RlJUde1P1CYEGXrXw23Qz86yClLEHe7WaRCenPOjX0eGb71RzccOMLzgSEZiCLfQBr+njeroY0eQ==`.
 
 Install the release tarball as a direct dependency.
 
 ```json
 {
   "dependencies": {
-    "@comail/site-ui": "https://github.com/comail-atproto/site-ui/releases/download/v0.0.9/comail-atproto-site-ui-0.0.9.tgz"
+    "@comail/site-ui": "https://github.com/comail-atproto/site-ui/releases/download/v0.0.10/comail-atproto-site-ui-0.0.10.tgz"
   }
 }
 ```
@@ -44,11 +47,21 @@ This direct tarball dependency works without registry authentication. Keep its
 integrity in the consumer lockfile. Existing imports such as
 `@comail/site-ui/theme` and `@comail/site-ui/layouts/Layout.astro` stay the same.
 
-## Test the source link
+## Test the fixture
 
 Run `npm ci --ignore-scripts --no-audit --no-fund` and `npm test`. The test builds
-two Astro pages. It checks that the default Source link points here and that
-`sourceHref` lets an application link to its own repository.
+a fixture site and checks the theme registry. The fixture's `index.html` renders a
+stand-in for the Comail marketing homepage — topbar, hero with the mascot and
+tagline, relay band, letter features and footer — so a theme can be reviewed in a
+browser. `source/` and `override/` check that the default Source link points here
+and that `sourceHref` lets an application link to its own repository.
+
+Themes are selected at build time, so review one by rebuilding the fixture with
+the theme set and opening `tests/fixture/dist/index.html`:
+
+```sh
+PUBLIC_COMAIL_THEME=mxmas npm test
+```
 
 Applications can override the link without changing other layout options:
 

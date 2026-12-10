@@ -9,8 +9,10 @@
 // and contract scripts run without a bundler) as well as by Vite.
 import defaultThemeConfig from "./default.json" with { type: "json" };
 import halloweenThemeConfig from "./halloween.json" with { type: "json" };
+import mxmasThemeConfig from "./mxmas.json" with { type: "json" };
 import defaultAssets from "./assets/default.json" with { type: "json" };
 import halloweenAssets from "./assets/halloween.json" with { type: "json" };
+import mxmasAssets from "./assets/mxmas.json" with { type: "json" };
 
 export interface DocsPalette {
   bg: string;
@@ -142,6 +144,7 @@ function toAssets(config: typeof defaultAssets): ThemeAssets {
 const THEMES: Record<string, Theme> = {
   default: { ...defaultThemeConfig, assets: toAssets(defaultAssets) },
   halloween: { ...halloweenThemeConfig, assets: toAssets(halloweenAssets) },
+  mxmas: { ...mxmasThemeConfig, assets: toAssets(mxmasAssets) },
 };
 
 export const themeNames: string[] = Object.keys(THEMES);
