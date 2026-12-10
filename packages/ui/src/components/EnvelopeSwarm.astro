@@ -21,28 +21,10 @@ if (background.mode === "tint" && !/^#[0-9a-f]{6}$/i.test(tint)) {
 	);
 }
 
-// EnvelopeSwarm: ambient sprite field that drifts behind the full
-// public Inbox landing. Self-contained: a
-// <canvas> + vanilla JS + scoped <style>. No new npm dependencies.
-//
-// How a theme's artwork becomes a sprite:
-//   - Artwork that ships its own alpha (the halloween .webp leaves, whose
-//     background already decodes transparent) is used as drawn: its alpha
-//     and colors are kept exactly, so the field never fades the ink or
-//     lets the page background bleed through the strokes.
-//   - Artwork on an opaque background (the default skin's mail GIFs, coral
-//     strokes on white) carries no usable alpha, so the "darkness" of each
-//     pixel becomes alpha and white drops out. Tinted themes then paint the
-//     theme accent; native ones un-blend the stroke color against white so
-//     soft edges don't keep a pale halo.
-// Either way the result is cropped to its alpha bounding box and used as a
-// sprite. background.spriteScale multiplies the particle size, so a holiday
-// theme can make larger artwork such as leaves read at the right weight.
-// The sprite count scales with page area so the field stays present below
-// the fold. The page's rendered text lines become quiet zones that smoothly
-// lower a sprite's opacity beneath copy. The pointer nudges nearby sprites
-// away. prefers-reduced-motion draws a single static frame instead of
-// animating.
+// Ambient sprite field behind public landing pages. Scales particle count with
+// page area, fades opacity beneath rendered text and form controls, nudges
+// particles away from the pointer, and renders a single static frame when
+// prefers-reduced-motion is active.
 ---
 <div
 	class="env-swarm"
@@ -199,9 +181,9 @@ if (background.mode === "tint" && !/^#[0-9a-f]{6}$/i.test(tint)) {
 	}
 
 	function start(root: HTMLElement, sprites: HTMLCanvasElement[]): () => void {
-		const canvas = root.querySelector("canvas")!;
+		const canvas = root.querySelector("canvas");
 		if (!canvas) return () => {};
-		const ctx = canvas.getContext("2d")!;
+		const ctx = canvas.getContext("2d");
 		if (!ctx) return () => {};
 		if (sprites.length === 0) return () => {};
 
@@ -422,10 +404,6 @@ if (background.mode === "tint" && !/^#[0-9a-f]{6}$/i.test(tint)) {
 			layoutTimer = window.setTimeout(refreshLayout, 120);
 		}
 
-		function onResize(): void {
-			scheduleLayout();
-		}
-
 		const resizeObserver = new ResizeObserver(scheduleLayout);
 		const contentObserver = new MutationObserver(scheduleLayout);
 		function syncMotion(): void {
@@ -453,7 +431,7 @@ if (background.mode === "tint" && !/^#[0-9a-f]{6}$/i.test(tint)) {
 			contentObserver.disconnect();
 			motionObserver.disconnect();
 			motionQuery.removeEventListener("change", syncMotion);
-			window.removeEventListener("resize", onResize);
+			window.removeEventListener("resize", scheduleLayout);
 			window.removeEventListener("mousemove", onMove);
 		}
 
@@ -476,7 +454,7 @@ if (background.mode === "tint" && !/^#[0-9a-f]{6}$/i.test(tint)) {
 				attributeFilter: ["hidden"],
 			});
 		}
-		window.addEventListener("resize", onResize, { passive: true });
+		window.addEventListener("resize", scheduleLayout, { passive: true });
 		window.addEventListener("mousemove", onMove, { passive: true });
 		void document.fonts?.ready.then(scheduleLayout);
 		if (reduced) {

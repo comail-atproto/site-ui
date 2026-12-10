@@ -1,9 +1,5 @@
 ---
-// Pending-approval banner surfaced on every authenticated page when
-// the member's account status is "pending" (awaiting operator approval).
-// Follows the same pattern as DeletionBanner.astro — hidden by default,
-// toggled on by the inline script when /api/v1/account returns
-// status === "pending".
+// Shown on authenticated pages when `/api/v1/account` reports `status: "pending"`.
 ---
 
 <div
