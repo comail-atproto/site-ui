@@ -1,7 +1,4 @@
 ---
-// Public chrome ported verbatim from web/templates/public_layout.templ.
-// Same masthead grammar, same footer links, same nav contract. Visual
-// parity with the Templ surfaces is a Phase 1 acceptance criterion.
 import "../styles/globals.css";
 import { theme } from "../theme";
 import ThemeStyles from "../theme/ThemeStyles.astro";
@@ -10,41 +7,25 @@ import PendingApprovalBanner from "../components/PendingApprovalBanner.astro";
 import RuntimeVersion from "../components/RuntimeVersion.astro";
 import Wordmark from "../components/Wordmark.astro";
 
-// Single top-level nav item: "Domains" (→ /account). The earlier
-// "Account" / "Sign out" pairing was redundant — /account is where
-// the user's domain list lives, so labeling the link by what it
-// shows is more direct than naming it by the IA concept underneath.
-// Sign-out moved into a context menu hanging off the user chip on
-// the right; that frees the top row for "where can I navigate to?"
-// rather than mixing destinations with session actions.
 export type NavItem = "domains" | "api-keys" | "sent-emails" | "events" | "suppressions" | "aliases" | "bounces" | "reputation" | "rules" | "vacation" | "app-passwords" | "";
 
 export interface Props {
   title: string;
-  /** Active top-level nav item. Empty string disables the navbar entirely
-   *  (logged-out / marketing pages should pass ""). */
+  /** Active top-level nav item. Empty string hides the navbar on logged-out pages. */
   nav?: NavItem;
-  /** Right-aligned identity chip. Empty hides the chip but keeps nav. */
+  /** Right-aligned identity chip. Empty hides the chip text while keeping the navbar. */
   userChip?: string;
-  /** Page meta description; defaults to the cooperative-email blurb. */
+  /** Page meta description. */
   description?: string;
-  /** Render the comail wordmark + Cammie brand bar at the top of the
-   *  page, without nav items or a user chip. Used by error pages (404,
-   *  500) where the full navbar's Domains / API-keys links would be
-   *  misleading but the page still needs visible brand identity at
-   *  the top — the footer wordmark alone reads under-branded. Ignored
-   *  when `nav` is non-empty (the full navbar already contains the
-   *  brand mark, so a second one would double up). */
+  /** Render the brand header without nav items or user menu (used on error pages).
+   *  Ignored when `nav` or `userChip` is non-empty. */
   brandBar?: boolean;
-  /** Opt the page content out of the narrow prose measure into the full
-   *  usable width. Data-table pages (e.g. sent-emails) pass true; prose
-   *  pages (terms, about, account) leave this unset. The nav and footer
-   *  are unaffected. */
+  /** Expand content from the 680px prose column to the 1200px data-table width. */
   wide?: boolean;
-  /** Public site links when this shell is served on a product host. */
+  /** Origin prefix for public legal/info links when served from a product host. */
   publicOrigin?: string;
   showVersion?: boolean;
-  /** Source repository for the application using this layout. */
+  /** Source repository URL for the host application. */
   sourceHref?: string;
 }
 
@@ -60,54 +41,26 @@ const {
   sourceHref = "https://github.com/comail-atproto/site-ui",
 } = Astro.props;
 
+// Items with `flag` render hidden and unhide client-side when the matching
+// AccountResponse flag is true for the signed-in member.
 const navItems: { id: NavItem; href: string; label: string; flag?: "sentEmails" | "memberEvents" | "suppressions" | "aliases" | "bounces" | "reputationLanding" | "rulesFilters" | "vacationResponder" | "byomc" }[] = [
   { id: "domains", href: "/account", label: "Domains" },
   { id: "api-keys", href: "/account/api-keys", label: "API keys" },
-  // Flag-gated (chainlink #1041): hidden server-side, revealed client-side
-  // only when AccountResponse.sentEmailsEnabled is true for this member.
   { id: "sent-emails", href: "/account/sent-emails", label: "Sent emails", flag: "sentEmails" },
-  // Flag-gated (chainlink #1350): hidden server-side, revealed client-side
-  // only when AccountResponse.memberEventsEnabled is true for this member.
   { id: "events", href: "/account/events", label: "Events", flag: "memberEvents" },
-  // Flag-gated (chainlink #1347): hidden server-side, revealed client-side
-  // only when AccountResponse.suppressionsEnabled is true for this member.
-  // Mirrors the sent-emails nav item (#1000).
   { id: "suppressions", href: "/account/suppressions", label: "Suppressions", flag: "suppressions" },
-  // Flag-gated (chainlink #1368): hidden server-side, revealed client-side
-  // only when AccountResponse.rulesFiltersEnabled is true for this member.
-  // Mirrors the sent-emails nav item (#1000) / suppressions (#1347).
   { id: "rules", href: "/account/rules", label: "Rules", flag: "rulesFilters" },
-  // Flag-gated (chainlink #1372): hidden server-side, revealed client-side
-  // only when AccountResponse.vacationResponderEnabled is true for this
-  // member. Mirrors the sent-emails nav item (#1000) / suppressions (#1347).
   { id: "vacation", href: "/account/vacation", label: "Vacation", flag: "vacationResponder" },
-  // Flag-gated (chainlink #1100 part 3/5, gitea #1427): hidden
-  // server-side, revealed client-side only when
-  // AccountResponse.aliasForwardingEnabled is true for this member.
   { id: "aliases", href: "/account/aliases", label: "Aliases", flag: "aliases" },
-  // Flag-gated (chainlink #1346): hidden server-side, revealed client-side
-  // only when AccountResponse.bouncesEnabled is true for this member.
   { id: "bounces", href: "/account/bounces", label: "Bounces", flag: "bounces" },
-  // Flag-gated (chainlink #1352): hidden server-side, revealed client-side
-  // only when AccountResponse.reputationLandingEnabled is true for this
-  // member. Mirrors the sent-emails nav item (#1000) / suppressions (#1347).
   { id: "reputation", href: "/account/reputation", label: "Reputation", flag: "reputationLanding" },
-  // Flag-gated (chainlink #1626, epic #1624 BYOMC): hidden server-side,
-  // revealed client-side only when AccountResponse.byomcEnabled is true for
-  // this member (the inbox flag — owner-only until permissioned data ships).
   { id: "app-passwords", href: "/account/app-passwords", label: "Connected clients", flag: "byomc" },
 ];
 
 const showNav = nav !== "" || userChip !== "";
 
-// Navbar mascot uses the landscape icon-size Cammie (cammie-icon.*, 200×147)
-// — same artwork as the Starlight docs sidebar logo. The favicon uses
-// cammie-favicon.* (a square-padded version) so browsers don't squish the
-// non-square source into the square tab slot. The full-res cammie.webp /
-// cammie.png (710×522) stay in /public for the about + error-page mascots.
-
-// Astro.site belongs to Starlight's docs origin. This shared marketing/account
-// layout stays canonical on the main site explicitly.
+// Astro.site may point to Starlight's docs origin; keep marketing/account pages
+// canonical on the main site.
 const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
 ---
 
@@ -175,14 +128,8 @@ const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
             </li>
           ))}
         </ul>
-        {/*
-          User menu — always rendered when the navbar is shown. The
-          chip text is populated client-side by AuthGuard via the
-          `.appnav-user` querySelector (the server-rendered chrome
-          ships with an empty chip so a stale CDN cache can't leak
-          another member's identity). Sign-out lives inside the
-          dropdown so the top row only carries destinations.
-        */}
+        {/* Ship an empty user chip in static HTML so cached responses cannot
+            leak another member's handle; populate it client-side below. */}
         <div class="appnav-usermenu" data-appnav-usermenu>
           <button
             type="button"
@@ -208,14 +155,6 @@ const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
       </nav>
     )}
     <main class={wide ? "page page--wide" : "page"}>
-      {/*
-        Account-deletion cooldown banner (chainlink #471). Renders only
-        when the AccountResponse probe reports pendingDeletion=true; the
-        component self-suppresses on the two settings/delete pages so
-        they don't get a duplicate banner above their own inline one.
-        Rendered only when the page has the authenticated nav chrome —
-        anon pages (marketing, /signup) don't need it.
-      */}
       {showNav && <DeletionBanner />}
       {showNav && <PendingApprovalBanner />}
       <slot />
@@ -249,23 +188,13 @@ const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
       </div>
     </footer>
     <script>
-      // User-menu dropdown wiring. The menu is server-rendered with
-      // hidden=true and aria-expanded=false; this script promotes it
-      // to a click+keyboard menu on the client. Hover-open is handled
-      // in CSS via :hover so it works without JS for pointer users —
-      // this script covers click/keyboard/Escape and outside-click
-      // dismissal, which CSS can't express.
+      // Pointer hover works via CSS :hover without JS; this adds click,
+      // Escape, and outside-click handling.
       function wireUserMenu() {
-        const wrap = document.querySelector(
-          "[data-appnav-usermenu]",
-        ) as HTMLElement | null;
+        const wrap = document.querySelector<HTMLElement>("[data-appnav-usermenu]");
         if (!wrap) return;
-        const trigger = wrap.querySelector(
-          ".appnav-usermenu-trigger",
-        ) as HTMLButtonElement | null;
-        const panel = wrap.querySelector(
-          ".appnav-usermenu-panel",
-        ) as HTMLElement | null;
+        const trigger = wrap.querySelector<HTMLButtonElement>(".appnav-usermenu-trigger");
+        const panel = wrap.querySelector<HTMLElement>(".appnav-usermenu-panel");
         if (!trigger || !panel) return;
 
         const open = () => {
@@ -278,17 +207,11 @@ const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
           trigger.setAttribute("aria-expanded", "false");
           wrap.removeAttribute("data-open");
         };
-        const toggle = () => {
-          if (trigger.getAttribute("aria-expanded") === "true") {
-            close();
-          } else {
-            open();
-          }
-        };
 
         trigger.addEventListener("click", (e) => {
           e.stopPropagation();
-          toggle();
+          if (trigger.getAttribute("aria-expanded") === "true") close();
+          else open();
         });
         document.addEventListener("click", (e) => {
           if (!wrap.contains(e.target as Node)) close();
@@ -302,123 +225,46 @@ const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
       }
       wireUserMenu();
 
-      // Populate the right-aligned identity chip with the signed-in handle
-      // (chainlink #1001). The chip is server-rendered empty so we never
-      // flash a stale or wrong identity; this resolves the real handle from
-      // the account snapshot and fills it in on every account page. Fail-soft:
-      // any error / 401 / missing handle just leaves the chip empty (the
-      // dropdown still works), so anon pages — which have no chip — and
-      // transient API failures never break the navbar.
+      const NAV_FLAGS: ReadonlyArray<readonly [string, string]> = [
+        ["sentEmails", "sentEmailsEnabled"],
+        ["memberEvents", "memberEventsEnabled"],
+        ["suppressions", "suppressionsEnabled"],
+        ["rulesFilters", "rulesFiltersEnabled"],
+        ["vacationResponder", "vacationResponderEnabled"],
+        ["aliases", "aliasForwardingEnabled"],
+        ["bounces", "bouncesEnabled"],
+        ["reputationLanding", "reputationLandingEnabled"],
+        ["byomc", "byomcEnabled"],
+      ];
+
       async function populateUserChip() {
-        const chip = document.querySelector(".appnav-user") as HTMLElement | null;
-        if (!chip) return; // anon/marketing pages have no chip
+        const chip = document.querySelector<HTMLElement>(".appnav-user");
+        if (!chip) return;
         try {
           const resp = await fetch("/api/v1/account", {
             credentials: "include",
             headers: { Accept: "application/json" },
           });
           if (!resp.ok) return;
-          const data = await resp.json();
-          if (data && typeof data.handle === "string" && data.handle) {
+          const data = (await resp.json()) as Record<string, unknown> | null;
+          if (!data) return;
+          if (typeof data.handle === "string" && data.handle) {
             chip.textContent = data.handle;
           }
-          // Reveal flag-gated nav items (chainlink #1041): the "Sent emails"
-          // link ships hidden and only appears when the per-DID flag is on.
-          if (data && data.sentEmailsEnabled) {
-            document
-              .querySelectorAll('[data-nav-flag="sentEmails"]')
-              .forEach((el) => {
-                (el as HTMLElement).hidden = false;
-              });
-          }
-          // Same mechanism for the member events timeline (chainlink
-          // #1350): the "Events" link only appears when
-          // AccountResponse.memberEventsEnabled is true.
-          if (data && data.memberEventsEnabled) {
-            document
-              .querySelectorAll('[data-nav-flag="memberEvents"]')
-              .forEach((el) => {
-                (el as HTMLElement).hidden = false;
-              });
-          }
-          // Same mechanism for the suppressions surface (chainlink #1347):
-          // the "Suppressions" link only appears when
-          // AccountResponse.suppressionsEnabled is true. Mirrors
-          // sent-emails (#1000).
-          if (data && data.suppressionsEnabled) {
-            document
-              .querySelectorAll('[data-nav-flag="suppressions"]')
-              .forEach((el) => {
-                (el as HTMLElement).hidden = false;
-              });
-          }
-          // Same mechanism for the rules surface (chainlink #1368): the
-          // "Rules" link only appears when AccountResponse.rulesFiltersEnabled
-          // is true. Mirrors sent-emails (#1000) / suppressions (#1347).
-          if (data && data.rulesFiltersEnabled) {
-            document
-              .querySelectorAll('[data-nav-flag="rulesFilters"]')
-              .forEach((el) => {
-                (el as HTMLElement).hidden = false;
-              });
-          }
-          // "Vacation" link only appears when
-          // AccountResponse.vacationResponderEnabled is true. Mirrors
-          // sent-emails (#1000) / suppressions (#1347).
-          if (data && data.vacationResponderEnabled) {
-            document
-              .querySelectorAll('[data-nav-flag="vacationResponder"]')
-              .forEach((el) => {
-                (el as HTMLElement).hidden = false;
-              });
-          }
-          // Same mechanism for the alias-forwarding surface (chainlink
-          // #1100 part 3/5, gitea #1427): the "Aliases" link only appears
-          // when AccountResponse.aliasForwardingEnabled is true.
-          if (data && data.aliasForwardingEnabled) {
-            document
-              .querySelectorAll('[data-nav-flag="aliases"]')
-              .forEach((el) => {
-                (el as HTMLElement).hidden = false;
-              });
-          }
-          // Same mechanism for the bounces surface (chainlink #1346): the
-          // "Bounces" link only appears when AccountResponse.bouncesEnabled
-          // is true for this member.
-          if (data && data.bouncesEnabled) {
-            document
-              .querySelectorAll('[data-nav-flag="bounces"]')
-              .forEach((el) => {
-                (el as HTMLElement).hidden = false;
-              });
-          }
-          // Same mechanism for the reputation landing (chainlink #1352):
-          // the "Reputation" link only appears when
-          // AccountResponse.reputationLandingEnabled is true for this
-          // member. Mirrors sent-emails (#1000) / suppressions (#1347).
-          if (data && data.reputationLandingEnabled) {
-            document
-              .querySelectorAll('[data-nav-flag="reputationLanding"]')
-              .forEach((el) => {
-                (el as HTMLElement).hidden = false;
-              });
-          }
-          // Same mechanism for the BYOMC "Connected clients" surface
-          // (chainlink #1626, epic #1624): the link only appears when
-          // AccountResponse.byomcEnabled is true for this member (the inbox
-          // flag — owner-only until permissioned data ships).
-          if (data && data.byomcEnabled) {
-            document
-              .querySelectorAll('[data-nav-flag="byomc"]')
-              .forEach((el) => {
-                (el as HTMLElement).hidden = false;
-              });
+          for (const [navFlag, field] of NAV_FLAGS) {
+            if (data[field]) {
+              document
+                .querySelectorAll<HTMLElement>(`[data-nav-flag="${navFlag}"]`)
+                .forEach((el) => {
+                  el.hidden = false;
+                });
+            }
           }
         } catch {
-          // network/parse error — leave the chip empty
+          // Leave the chip empty on network or parse errors.
         }
       }
-      populateUserChip();
+      void populateUserChip();
     </script>
   </body>
 </html>

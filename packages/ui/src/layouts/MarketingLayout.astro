@@ -1,13 +1,7 @@
 ---
-// Bare, full-bleed layout for the marketing landing pages (home,
-// for-builders). Unlike Layout.astro it does NOT wrap content in the
-// constrained `.page` container and does NOT render the account navbar
-// or the shared footer: these pages ship their own full-width topbar and
-// footer (ported 1:1 from the approved mocks). It provides only the head
-// (meta, OpenGraph, favicons, fonts) plus globals.css and a body reset.
-//
-// Head/OG mirror Layout.astro so social cards + SEO stay consistent; the
-// bundled fonts include JetBrains Mono for chips, handles, and arrows.
+// Full-bleed layout for marketing landing pages (home, for-builders).
+// Provides <head> metadata, OpenGraph tags, favicons, theme tokens, and
+// globals.css without the constrained .page wrapper or shared account chrome.
 import "../styles/globals.css";
 import { theme } from "../theme";
 import ThemeStyles from "../theme/ThemeStyles.astro";

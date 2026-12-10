@@ -1,19 +1,6 @@
 ---
-// Cooldown banner surfaced on every authenticated page when the
-// member has scheduled their account for deletion (chainlink #471 /
-// Gitea #655). Rendered by Layout.astro inside the `appnav` wrapper
-// so it sits above whatever the page's own content is.
-//
-// The banner is hidden by default; the inline script below fetches
-// /api/v1/account on auth-ready and toggles it on when pendingDeletion
-// is true. Using auth-ready (vs. its own fetch) avoids a second
-// /api/v1/account round-trip on pages that already call it. AuthGuard
-// fires auth-ready after its own probe completes; the per-page script
-// listens too, which is fine — we share the same event.
-//
-// Display-wise this is a single attention-getting horizontal bar with
-// the date + Reactivate + Export links, styled inline so it doesn't
-// need a globals.css addition.
+// Account-deletion cooldown banner rendered above authenticated pages when
+// `/api/v1/account` reports `pendingDeletion: true` after `auth-ready`.
 ---
 
 <div
@@ -51,48 +38,29 @@
     if (!iso) return "";
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return iso;
-    const y = d.getUTCFullYear();
-    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
-    const day = String(d.getUTCDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+    return d.toISOString().slice(0, 10);
   }
 
   async function showBannerIfPending(): Promise<void> {
-    // Suppress on the two pages that already render their own inline
-    // banner / are the destination of the banner's CTAs — avoids the
-    // double-banner UX on /account/settings/delete and …/scheduled.
-    const p = window.location.pathname;
-    if (
-      p === "/account/settings/delete" ||
-      p === "/account/settings/delete/" ||
-      p === "/account/settings/delete/scheduled" ||
-      p === "/account/settings/delete/scheduled/"
-    ) {
+    // Skip on the deletion settings pages, which render their own inline state.
+    const path = window.location.pathname.replace(/\/$/, "");
+    if (path === "/account/settings/delete" || path === "/account/settings/delete/scheduled") {
       return;
     }
 
-    // redirectOnUnauthorized=false so we never fight AuthGuard for the
-    // 401 redirect target — AuthGuard owns that path; we just probe
-    // for the deletion flag.
+    // AuthGuard owns 401 redirects; only probe for the deletion state here.
     const res = await apiFetch<AccountResponse>("/api/v1/account", {
       redirectOnUnauthorized: false,
     });
-    if (!res.ok) return;
-    const acct = res.data;
-    if (!acct.pendingDeletion) return;
+    if (!res.ok || !res.data.pendingDeletion) return;
 
     const banner = document.getElementById("deletion-banner");
     const dateEl = document.getElementById("deletion-banner-date");
     if (!banner) return;
-    const iso = acct.cooldownEndsAt || acct.deletionScheduledAt || "";
-    const date = formatDate(iso);
+    const date = formatDate(res.data.cooldownEndsAt || res.data.deletionScheduledAt || "");
     if (dateEl) dateEl.textContent = date || "soon";
-    // Inline display switch rather than the `hidden` attribute: the
-    // base style sets `display: none` so the attribute would be a no-op
-    // against the inline rule. Pre-fix bug: `hidden` attribute + inline
-    // `display: flex` meant the banner was always visible — accounts
-    // without pending deletion saw a stale placeholder ("scheduled for
-    // deletion on …") because the JS exited early before populating it.
+    // Set inline display directly because the `hidden` attribute loses to the
+    // base inline `display: none` rule.
     banner.style.display = "flex";
   }
 

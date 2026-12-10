@@ -65,10 +65,7 @@
 	color: var(--selection-ink);
 }
 
-/* Mobile type scale + spacing (chainlink #620).
-   Tightens display sizes so mastheads don't dominate the viewport,
-   bumps body text to the 16px a11y floor, and reduces section padding
-   so vertical rhythm doesn't waste short screens. */
+/* Mobile type scale: keep a 16px body floor and tighten display headings. */
 @media (max-width: 600px) {
 	:root {
 		--t-m:   1rem;       /* 16px — a11y body floor */
@@ -160,12 +157,7 @@ pre code { background: none; border: none; padding: 0; }
 	color: var(--accent);
 }
 
-/* Persistent header navbar (Chainlink #353). Rendered on
-   every authenticated page (Account / Domains / Deliverability
-   / Sign out) plus a right-aligned user chip. Replaces the
-   ad-hoc "← Back to X" breadcrumbs that used to live in
-   each authenticated sub-page. Logged-out pages pass
-   NavState{} and render no navbar. */
+/* Persistent header navbar for authenticated account pages. */
 .appnav {
 	display: flex;
 	align-items: center;
@@ -303,13 +295,8 @@ pre code { background: none; border: none; padding: 0; }
    stays open while focus is inside it. */
 .appnav-usermenu-panel {
 	position: absolute;
-	/* Sit flush against the trigger's bottom edge. The previous
-	   0.4rem visual gap broke hover stickiness (chainlink #508) —
-	   moving the cursor from the chip toward the panel briefly
-	   exited .appnav-usermenu's :hover, closing the panel before
-	   the cursor could reach an item. The gap is now drawn via
-	   the ::before pseudo-element below, which is part of the
-	   panel's hit-area so :hover stays satisfied. */
+	/* Sit flush against the trigger's bottom edge; ::before draws the 0.4rem
+	   visual buffer inside the hit area so :hover does not drop mid-move. */
 	top: 100%;
 	right: 0;
 	min-width: 10rem;
@@ -323,11 +310,7 @@ pre code { background: none; border: none; padding: 0; }
 	font-size: var(--t-s);
 	z-index: 10;
 }
-/* Invisible hit-area bridge between the trigger and the panel —
-   keeps :hover satisfied while the cursor traverses the visual
-   gap, so the dropdown stays open without requiring a click to
-   pin it (chainlink #508). The 0.4rem buffer matches what the
-   panel used to leave as margin; visually nothing changes. */
+/* Invisible hit-area bridge between the trigger and the dropdown panel. */
 .appnav-usermenu-panel::before {
 	content: "";
 	position: absolute;
@@ -387,14 +370,7 @@ pre code { background: none; border: none; padding: 0; }
 	}
 }
 
-/* Mobile page chrome (chainlink #620) — tighten horizontal padding,
-   pull section dividers in, and let .lede / .section-lede bump up to
-   body size so they read as intro prose rather than as marginalia.
-   --t-m is the 16px a11y body floor on mobile (see :root override at
-   the top of this file); both lede classes ride that floor on phones.
-   The desktop sizing (--t-l for .lede, --t-s for .section-lede) stays
-   intact so the typographic contrast against body prose still reads on
-   larger screens. */
+/* Mobile page chrome. */
 @media (max-width: 600px) {
 	.page {
 		padding: 2rem 1.5rem 2rem;
@@ -427,14 +403,8 @@ pre code { background: none; border: none; padding: 0; }
 	max-width: 1200px;
 }
 
-/* Masthead — deliberately large, newspaper-style. The leading 'A'
-   of "Atmosphere" gets the accent color; the rest is ink.
-   Single-word mastheads ("comail", "FAQ") were consuming 3-4 lines on
-   iPhone 12 / SE at the fixed --t-3xl=2.25rem mobile value (chainlink
-   #620). Switched to clamp() so the size scales with viewport: 1.875rem
-   floor on the smallest phones, 6vw fluid middle, 3rem cap on desktop.
-   This lets the headline reflow as a single line at 375px while still
-   reading as a masthead on desktop. */
+/* Newspaper-style masthead scaled fluidly so single-word headings fit on narrow
+   phones without dominating desktop viewports. */
 .masthead {
 	font-family: var(--font-display);
 	font-size: clamp(1.875rem, 6vw + 0.5rem, 3rem);
@@ -691,10 +661,7 @@ button.btn-secondary:hover {
 	border-color: var(--ink);
 	color: var(--bg);
 }
-/* Compact button — used for inline row actions (Resume/Cancel
-   on pending enrollment rows, chainlink #507) where a full-width
-   CTA would dominate the layout. Same color contract as .btn /
-   .btn-secondary so consumers can stack the classes. */
+/* Compact button for inline table/row actions. */
 .btn-small,
 button.btn-small {
 	padding: 0.3rem 0.7rem;
@@ -736,17 +703,7 @@ button.btn-small {
 	margin-bottom: 0.25rem;
 }
 
-/* Per-record copy button. Restores the Templ-era "Copy host" /
-   "Copy value" affordance the Astro shell shipped without
-   (chainlink #503). The wireCopy handler in [domain].astro looks up
-   the .copy-btn's data-copy-target by id and pulls the textContent
-   from the matching <pre>, then writes via navigator.clipboard
-   (execCommand fallback). Visually tertiary — small, secondary-
-   style — so it doesn't compete with primary CTAs.
-   .dns-block-field is the positioning wrapper that lets the button
-   overlay the value pre's top-right corner instead of sitting in a
-   separate row below it. The <pre> gets right padding so the value
-   text doesn't run under the button. */
+/* Per-record copy button overlaid on the top-right corner of `.dns-block-field > pre`. */
 .dns-block-field {
 	position: relative;
 }
@@ -1012,11 +969,9 @@ button.copy-btn:hover,
 	transform: translateY(1px);
 }
 
-/* Builder-console DNS-record value cell: the value sits on ONE line
-   (truncated with an ellipsis) with the copy button pinned to its right;
-   clicking the value expands it to the full record. These live in the
-   global sheet because the console builds the table rows via innerHTML,
-   which Astro's scoped styles never reach (#1581). */
+/* Builder-console DNS-record value cell: single-line ellipsis with a right-pinned
+   copy button; clicking expands the full record. Kept global because console
+   tables render rows dynamically via innerHTML. */
 .dd-dns-row {
 	display: flex;
 	align-items: flex-start;
@@ -1156,8 +1111,7 @@ footer a:hover { color: var(--ink); text-decoration-color: var(--ink); }
 	font-size: var(--t-s);
 }
 
-/* Success flash, inverse of .error-note. Used by the post-remove
-   redirect banner on /account/domains (chainlink #487). */
+/* Success flash banner, inverse of .error-note. */
 .success-note {
 	margin: 0 0 1.25rem;
 	padding: 0.85rem 1rem;
@@ -1247,11 +1201,7 @@ button.btn-danger:disabled {
 .resolver-hint.is-err     { display: block; color: var(--accent-ink); }
 .resolver-hint.is-err::before { content: "⚠ "; }
 
-/* Mobile tightening — the 680px reading column + 2rem padding
-   already mostly handles this, but at narrow widths forms get
-   cramped. Masthead sizing is now handled by clamp() on the
-   base rules above (chainlink #620), so this block no longer
-   needs to override .masthead / .masthead-sub. */
+/* Mobile spacing adjustment on narrow phone viewports. */
 @media (max-width: 520px) {
 	.page { padding: 2rem 1.5rem 2rem; }
 	.lede { font-size: var(--t-m); margin-bottom: 1rem; }
@@ -1278,13 +1228,7 @@ button.btn-danger:disabled {
 	border-color: color-mix(in srgb, currentColor 35%, transparent);
 }
 
-/* Collapsible section disclosure (chainlink #381).
-   openSectionTitleSummary in web/templates/signup.go sets list-style:none
-   to hide the browser-default triangle so the chevron sits in a known
-   location; we re-add a visible indicator via this ::after pseudo. The
-   marker rotates 90deg in the open state to flip ▸ → ▾ without two
-   different glyphs. Sized to match the title row baseline; spaces away
-   from the rightmost element (the status pill) so it doesn't crowd. */
+/* Custom disclosure chevron for <details> summaries with list-style: none. */
 details > summary.section-title-summary::after {
 	content: "▸";
 	margin-left: 0.75rem;
@@ -1297,13 +1241,7 @@ details[open] > summary.section-title-summary::after {
 	transform: rotate(90deg);
 }
 
-/* Handle typeahead dropdown — ported from
-   web/templates/handle_typeahead.go for the Astro signup surfaces
-   (marketing landing CTA + /signup form). The runtime wraps the
-   identity input in `.atmos-typeahead` and appends a results panel;
-   rules below style the wrap, panel, and rows. Lives in globals.css
-   because all signup surfaces need the same classes and Astro `<style>` blocks
-   are page-scoped. */
+/* Handle typeahead dropdown injected dynamically by handle-typeahead.ts. */
 .atmos-typeahead {
 	position: relative;
 }
@@ -1369,21 +1307,7 @@ details[open] > summary.section-title-summary::after {
 	text-overflow: ellipsis;
 }
 
-/* Skeleton loading state (chainlink #505).
-   Single source of truth for the "data is loading" affordance across
-   pages where client-side fetches replace placeholder content. Goals:
-     1. Reserve exact final dimensions so populated content lands
-        without layout shift.
-     2. Read as "loading" at a glance without being noisy — a soft
-        animated shimmer over a flat block tinted slightly darker than
-        the paper background.
-     3. Respect prefers-reduced-motion: animation off, static block
-        only (still communicates "loading").
-   Markup contract: any element with the .skeleton class becomes a
-   loading block. Add .skeleton-line for inline text-shaped blocks
-   (height tuned to the body font's line-height) or .skeleton-block
-   for larger card-shaped placeholders. Set explicit width/height
-   inline when the natural element width isn't already constrained. */
+/* Skeleton loading placeholders (.skeleton, .skeleton-line, .skeleton-block, .skeleton-pre). */
 .skeleton {
 	display: inline-block;
 	background: var(--line);

@@ -1,32 +1,41 @@
 # Comail site UI
 
-`@comail-atproto/site-ui` provides Astro components, styles, fonts and product
-artwork for Comail applications. Its only dependency is an Astro peer.
+`@comail-atproto/site-ui` packages shared Astro layouts, components, themes, API types, styles, UI fonts, and brand artwork for Comail web applications. Its only dependency is an Astro peer (`^7.2.8`).
 
-Version 0.0.8 updates the package repository and the layout's Source link to this
-repository and makes that link configurable through `sourceHref`. It removes the
-private registry setting and retains the existing artwork and licenses.
+## What it provides
 
-Version 0.0.9 uses the ordinary theme by default. Applications can still set
-`PUBLIC_COMAIL_THEME=halloween` for the seasonal theme.
+- **Layouts**: `Layout.astro` (public legal/info pages and account navigation shell, with configurable `sourceHref` and `publicOrigin`) and `MarketingLayout.astro` (full-bleed landing pages).
+- **Components & scripts**: `Wordmark.astro`, `EnvelopeSwarm.astro`, `RuntimeVersion.astro`, `DeletionBanner.astro`, `PendingApprovalBanner.astro`, `lib/api.ts`, and `scripts/handle-typeahead.ts`.
+- **Themes & styles**: `styles/globals.css`, `theme/ThemeStyles.astro`, and build-time themes (`default`, `halloween`, and `mxmas`) selected via `PUBLIC_COMAIL_THEME`.
+- **Static assets**: `packages/ui/public/` serves self-hosted Young Serif, Atkinson Hyperlegible, and JetBrains Mono fonts, outlined wordmarks, Cammie artwork, background sprites, and OpenGraph images.
 
-Version 0.0.10 adds the winter `mxmas` theme and its snowflake sprite artwork.
-Applications select it with `PUBLIC_COMAIL_THEME=mxmas`.
+## Local development and tests
 
-Version 0.0.11 enlarges the mxmas mascot to 710 by 630 pixels, the same width
-as the other mascots, so it stays sharp on high-density screens.
+Install the test dependencies and run the fixture build and test suite (Node 26):
 
-## Package
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+```
 
-Run the pack command from the repository root. CI runs the same command to check
-that the package builds.
+`npm test` builds `tests/fixture` into `tests/fixture/dist/` and runs `tests/*.test.mjs` to check theme selection (`default`, `halloween`, `mxmas`) and the `Layout.astro` `Source` link contract.
+
+To preview a seasonal theme locally, rebuild the fixture with `PUBLIC_COMAIL_THEME` set and open `tests/fixture/dist/index.html`:
+
+```sh
+PUBLIC_COMAIL_THEME=mxmas npm test
+```
+
+## Packaging and consumer installation
+
+Build the release tarball from the repository root (CI runs the same command):
 
 ```sh
 mkdir -p dist
 (cd packages/ui && npm pack --ignore-scripts --pack-destination ../../dist)
 ```
 
-Install the release tarball as a direct dependency.
+Consumers pin a release tarball URL under the `@comail/site-ui` alias so builds need no private registry authentication while keeping integrity hashes in `package-lock.json`:
 
 ```json
 {
@@ -36,27 +45,7 @@ Install the release tarball as a direct dependency.
 }
 ```
 
-This direct tarball dependency works without registry authentication. Keep its
-integrity in the consumer lockfile. Existing imports such as
-`@comail/site-ui/theme` and `@comail/site-ui/layouts/Layout.astro` stay the same.
-
-## Test the fixture
-
-Run `npm ci --ignore-scripts --no-audit --no-fund` and `npm test`. The test builds
-a fixture site and checks the theme registry. The fixture's `index.html` renders a
-stand-in for the Comail marketing homepage — topbar, hero with the mascot and
-tagline, relay band, letter features and footer — so a theme can be reviewed in a
-browser. `source/` and `override/` check that the default Source link points here
-and that `sourceHref` lets an application link to its own repository.
-
-Themes are selected at build time, so review one by rebuilding the fixture with
-the theme set and opening `tests/fixture/dist/index.html`:
-
-```sh
-PUBLIC_COMAIL_THEME=mxmas npm test
-```
-
-Applications can override the link without changing other layout options:
+Applications override the footer's `Source` link via `sourceHref`:
 
 ```astro
 <Layout title="Inbox" sourceHref="https://github.com/comail-atproto/inbox">
@@ -66,13 +55,6 @@ Applications can override the link without changing other layout options:
 
 ## License and attribution
 
-The package declares AGPL-3.0-or-later. The original [LICENSE](LICENSE) and
-all source notices are preserved. This extraction does not change authorship.
+Source code is licensed under [AGPL-3.0-or-later](LICENSE).
 
-Young Serif, Atkinson Hyperlegible and JetBrains Mono retain their SIL Open Font
-License notices under `packages/ui/public/branding`. Their manifests preserve
-upstream revisions, file hashes and font conversion details. The wordmark keeps
-its Young Serif notice and generation manifest. These fonts and notices were
-copied from Comail’s branding source.
-
-Product artwork is retained unchanged. Comail has permission to redistribute the artwork in this package. The font notices remain separate from the artwork rights.
+Young Serif, Atkinson Hyperlegible, and JetBrains Mono keep their SIL Open Font License notices and provenance manifests under `packages/ui/public/branding/fonts` and `packages/ui/public/branding/wordmark`, copied from `comail-atproto/branding`. Product artwork is redistributed with Comail's permission; font licenses apply separately from artwork rights.
