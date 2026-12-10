@@ -1,0 +1,88 @@
+{
+  "name": "mxmas",
+  "copy": {
+    "mascotTagline": "merry mxmas, mail is yours"
+  },
+  "colors": {
+    "brand": {
+      "lightBlue": "#7fc8e0",
+      "darkBlue": "#ef6b73",
+      "darkestBlue": "#eef4f6",
+      "yellow": "#e6c15a",
+      "background": "#0e1c26"
+    },
+    "semantic": {
+      "muted": "#9fb8c6",
+      "line": "#29414f",
+      "surface": "#162934",
+      "accentSoft": "#1c3543",
+      "selectionBg": "#7fc8e0",
+      "selectionInk": "#0e1c26",
+      "suggestionHover": "oklch(0.30 0.03 230)",
+      "suggestionAvatar": "oklch(0.42 0.02 230)",
+      "suggestionMuted": "oklch(0.66 0.02 230)",
+      "skeletonShine": "oklch(0.92 0.01 230)"
+    },
+    "status": {
+      "success": "oklch(0.66 0.14 155)",
+      "warning": "oklch(0.74 0.15 85)",
+      "danger": "oklch(0.63 0.18 25)",
+      "dangerBg": "oklch(0.30 0.06 25)",
+      "dangerBorder": "oklch(0.42 0.08 25)",
+      "warningBg": "oklch(0.30 0.06 85)",
+      "warningBorder": "oklch(0.42 0.08 85)",
+      "successBg": "oklch(0.30 0.05 155)",
+      "successBorder": "oklch(0.42 0.08 155)"
+    },
+    "docs": {
+      "light": {
+        "bg": "#0e1c26",
+        "bgNav": "#0e1c26",
+        "bgSidebar": "#0e1c26",
+        "bgInlineCode": "#162934",
+        "text": "#eef4f6",
+        "textAccent": "#7fc8e0",
+        "textInvert": "#0e1c26",
+        "white": "#eef4f6",
+        "hairline": "#29414f",
+        "hairlineLight": "#35525f",
+        "hairlineShade": "#0e1c26",
+        "gray1": "#eef4f6",
+        "gray2": "#cfe0e8",
+        "gray3": "#9fb8c6",
+        "gray4": "#5f7c8b",
+        "gray5": "#29414f",
+        "gray6": "#0e1c26",
+        "gray7": "#162934",
+        "accent": "#7fc8e0",
+        "accentHigh": "#ef6b73",
+        "accentLow": "#1c3543",
+        "asidesTextAccent": "#7fc8e0"
+      },
+      "dark": {
+        "bg": "#0e1c26",
+        "bgNav": "#0e1c26",
+        "bgSidebar": "#162934",
+        "bgInlineCode": "#162934",
+        "text": "#eef4f6",
+        "textAccent": "#7fc8e0",
+        "textInvert": "#0e1c26",
+        "white": "#eef4f6",
+        "hairline": "#29414f",
+        "hairlineLight": "#35525f",
+        "hairlineShade": "#0e1c26",
+        "gray1": "#eef4f6",
+        "gray2": "#cfe0e8",
+        "gray3": "#9fb8c6",
+        "gray4": "#5f7c8b",
+        "gray5": "#29414f",
+        "gray6": "#0e1c26",
+        "gray7": "#162934",
+        "accent": "#7fc8e0",
+        "accentHigh": "#7fc8e0",
+        "accentLow": "#1c3543",
+        "asidesTextAccent": "#7fc8e0"
+      }
+    }
+  }
+}
