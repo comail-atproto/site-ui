@@ -11,9 +11,7 @@ const background = {
   sprites: theme.assets.background.sprites.map((path) => assetBase + path),
 };
 
-// The canvas tint follows the active theme's primary accent, so a
-// holiday palette recolors the swarm without editing this component.
-// "native" sprites keep their own colors and are not tinted.
+// Tint sprites with the theme accent unless `mode` is `"native"`.
 const tint = theme.colors.brand.lightBlue;
 if (background.mode === "tint" && !/^#[0-9a-f]{6}$/i.test(tint)) {
 	throw new Error(
@@ -21,10 +19,7 @@ if (background.mode === "tint" && !/^#[0-9a-f]{6}$/i.test(tint)) {
 	);
 }
 
-// Ambient sprite field behind public landing pages. Scales particle count with
-// page area, fades opacity beneath rendered text and form controls, nudges
-// particles away from the pointer, and renders a single static frame when
-// prefers-reduced-motion is active.
+// Ambient background sprite canvas; renders one static frame under reduced motion.
 ---
 <div
 	class="env-swarm"

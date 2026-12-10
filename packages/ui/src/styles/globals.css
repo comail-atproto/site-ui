@@ -1,10 +1,7 @@
 @import "../../public/branding/fonts/fonts.css";
 
 :root {
-	/* Palette tokens (--brand-*, --muted, --line, --surface, --status-*,
-	   --docs-*) are emitted from packages/ui/src/theme/<theme>.json by
-	   ThemeStyles. Select a skin with PUBLIC_COMAIL_THEME at build time;
-	   this file only derives cross-surface tokens from that palette. */
+	/* Theme tokens come from ThemeStyles; derive shared semantic tokens here. */
 
 	/* Semantic tokens derive from brand. */
 	--bg:     var(--brand-background);
@@ -14,9 +11,7 @@
 	--accent:     var(--brand-light-blue);
 	--accent-ink: var(--brand-dark-blue);
 
-	/* Builders product palette. The marketing prototype and authenticated
-	   console both map their semantic tokens to this shared set so one cannot
-	   silently drift away from the other. */
+	/* Shared Builders palette for marketing and console pages. */
 	--builders-bg:      var(--brand-dark-blue);
 	--builders-ink:     var(--brand-background);
 	--builders-muted:   color-mix(in srgb, var(--brand-background) 82%, var(--brand-dark-blue));
@@ -33,16 +28,14 @@
 	--builders-chip-bg:         var(--brand-background);
 	--builders-chip-ink:        var(--brand-darkest-blue);
 
-	/* Legacy aliases preserved — call-sites continue to resolve. */
+	/* Legacy token aliases. */
 	--brand-blue:      var(--brand-light-blue);
 	--brand-blue-deep: var(--brand-dark-blue);
 
 	--font-display: 'Young Serif', 'Iowan Old Style', 'Palatino Linotype', Palatino, serif;
 	--font-body:    'Atkinson Hyperlegible', 'Charter', 'Georgia', serif;
 
-	/* Type scale: 1.25 ratio, fixed rem (product UI, not marketing).
-	   Masthead is tuned to fit above the fold on a 720-line
-	   laptop without sacrificing the newspaper grammar. */
+	/* Type scale (1.25 ratio). */
 	--t-xs:  0.8125rem;  /* 13px */
 	--t-s:   0.9375rem;  /* 15px */
 	--t-m:   1.0625rem;  /* 17px */
@@ -52,10 +45,7 @@
 	--t-3xl: 3rem;       /* 48px — masthead */
 }
 
-/* Text selection: the default UA selection washed text out against the
-   olive theme (selected text became unreadable). Pin a high-contrast
-   highlight — a solid brand-yellow wash with dark ink text — so selected
-   copy (DNS values, tokens) stays legible everywhere. */
+/* High-contrast text selection. */
 ::selection {
 	background: var(--selection-bg);
 	color: var(--selection-ink);
@@ -65,7 +55,7 @@
 	color: var(--selection-ink);
 }
 
-/* Mobile type scale: keep a 16px body floor and tighten display headings. */
+/* Mobile type scale. */
 @media (max-width: 600px) {
 	:root {
 		--t-m:   1rem;       /* 16px — a11y body floor */
@@ -87,15 +77,10 @@ html, body {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 }
-/* Body is a flex column so the footer can stick to the viewport
-   bottom on short pages (see `footer { margin-top: auto; }` below).
-   Without this, the footer floats mid-page when the content
-   column is shorter than the viewport. */
+
 html { min-height: 100%; }
 body { min-height: 100vh; display: flex; flex-direction: column; }
-/* Body links are ink with an accent underline. Reserving stamp-red
-   for the drop-cap, primary button, and credential callout keeps
-   the accent color heroic — not stippled across every paragraph. */
+
 a {
 	color: var(--ink);
 	text-decoration: underline;
@@ -110,10 +95,7 @@ a:hover {
 code {
 	font-family: 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
 	font-size: 0.95em;
-	/* Pure white fill against warm paper — same treatment
-	   as <pre> and credential boxes. Reads as "data chit
-	   on stationery" rather than a bordered same-color
-	   region that blurs into prose. */
+	
 	background: var(--surface);
 	padding: 0 0.25em;
 	border: 1px solid var(--line);
@@ -134,10 +116,6 @@ pre {
 }
 pre code { background: none; border: none; padding: 0; }
 
-/* Top-of-page nav — subtle home link so every page can
-   return to the marketing landing with one click. Lives
-   above the masthead; typography-sized so it doesn't
-   visually compete with the section mastheads below. */
 .topnav {
 	font-family: var(--font-body);
 	font-size: var(--t-xs);
@@ -157,7 +135,7 @@ pre code { background: none; border: none; padding: 0; }
 	color: var(--accent);
 }
 
-/* Persistent header navbar for authenticated account pages. */
+/* Authenticated account navbar. */
 .appnav {
 	display: flex;
 	align-items: center;
@@ -179,11 +157,7 @@ pre code { background: none; border: none; padding: 0; }
 	margin-right: 0.25rem;
 }
 
-/* Brand-only header bar — used by error pages (404, 500) that want
-   the comail wordmark + Cammie at the top without the full account
-   navbar's items or user chip. Drops the brand's right-side divider
-   because there's nothing to divide it from; the body padding then
-   sits below the same hairline border-bottom the full navbar uses. */
+/* Brand-only top bar for error pages. */
 .appnav-brandonly .appnav-brand {
 	border-right: none;
 	padding-right: 0;
@@ -234,18 +208,13 @@ pre code { background: none; border: none; padding: 0; }
 	color: var(--accent-ink);
 	border-bottom-color: var(--accent-ink);
 }
-/* Active item — bold text + a 2px accent underline. The
-   contract is the aria-current attribute; the visual is
-   styled off it so screen readers and sighted users see
-   the same affordance. */
+
 .appnav-list a[aria-current="page"] {
 	font-weight: 700;
 	border-bottom-color: var(--accent);
 	color: var(--ink);
 }
-/* User chip — right-aligned handle/DID with a hairline
-   left-border to read as "session metadata" rather than
-   another nav item. */
+
 .appnav-user {
 	color: var(--muted);
 	font-size: var(--t-xs);
@@ -253,10 +222,7 @@ pre code { background: none; border: none; padding: 0; }
 	word-break: break-all;
 	max-width: 22rem;
 }
-/* User menu — the chip is wrapped in a button that opens a
-   dropdown containing Sign out (and any future session-scoped
-   actions). The wrapper is the relative-positioned anchor for
-   the absolute-positioned panel. */
+
 .appnav-usermenu {
 	position: relative;
 	margin-left: auto;
@@ -289,14 +255,10 @@ pre code { background: none; border: none; padding: 0; }
 	color: var(--ink);
 	transform: rotate(180deg);
 }
-/* Dropdown panel — opens on hover (pointer users, no JS) or
-   when the trigger has aria-expanded="true" (keyboard/click).
-   The hover path keeps :focus-within in the chain so the menu
-   stays open while focus is inside it. */
+
 .appnav-usermenu-panel {
 	position: absolute;
-	/* Sit flush against the trigger's bottom edge; ::before draws the 0.4rem
-	   visual buffer inside the hit area so :hover does not drop mid-move. */
+	/* Flush top edge; ::before bridges the 0.4rem hover gap. */
 	top: 100%;
 	right: 0;
 	min-width: 10rem;
@@ -310,7 +272,7 @@ pre code { background: none; border: none; padding: 0; }
 	font-size: var(--t-s);
 	z-index: 10;
 }
-/* Invisible hit-area bridge between the trigger and the dropdown panel. */
+
 .appnav-usermenu-panel::before {
 	content: "";
 	position: absolute;
@@ -319,11 +281,7 @@ pre code { background: none; border: none; padding: 0; }
 	top: -0.4rem;
 	height: 0.4rem;
 }
-/* Hover/focus-within/JS-open all reveal the panel. These selectors
-   override the `hidden` attribute's UA `display: none` because
-   class+pseudo specificity (0,2,1) beats the attribute selector
-   (0,1,0). Closing the menu via JS toggles `hidden` back on AND
-   clears data-open, so neither path will keep it visible. */
+
 .appnav-usermenu:hover .appnav-usermenu-panel,
 .appnav-usermenu:focus-within .appnav-usermenu-panel,
 .appnav-usermenu[data-open="true"] .appnav-usermenu-panel {
@@ -343,9 +301,7 @@ pre code { background: none; border: none; padding: 0; }
 	text-underline-offset: 3px;
 	outline: none;
 }
-/* Mobile (<480px) — nav items stay on one line; the user
-   chip is hidden to keep the header a single clean row.
-   The menu trigger keeps the caret so Sign out stays reachable. */
+
 @media (max-width: 480px) {
 	.appnav {
 		gap: 0.5rem;
@@ -370,7 +326,6 @@ pre code { background: none; border: none; padding: 0; }
 	}
 }
 
-/* Mobile page chrome. */
 @media (max-width: 600px) {
 	.page {
 		padding: 2rem 1.5rem 2rem;
@@ -392,9 +347,7 @@ pre code { background: none; border: none; padding: 0; }
 	width: 100%;
 	margin: 0 auto;
 	padding: 2.75rem 2.5rem 2.5rem;
-	/* Flex column so the footer can grow to fill vertical space
-	   via `margin-top: auto`, pinning it to the viewport bottom
-	   on short pages. */
+	
 	flex: 1 0 auto;
 	display: flex;
 	flex-direction: column;
@@ -403,8 +356,6 @@ pre code { background: none; border: none; padding: 0; }
 	max-width: 1200px;
 }
 
-/* Newspaper-style masthead scaled fluidly so single-word headings fit on narrow
-   phones without dominating desktop viewports. */
 .masthead {
 	font-family: var(--font-display);
 	font-size: clamp(1.875rem, 6vw + 0.5rem, 3rem);
@@ -419,19 +370,12 @@ pre code { background: none; border: none; padding: 0; }
 .masthead .drop {
 	color: var(--accent);
 }
-/* Sub-page masthead — smaller, no drop-cap. The drop-cap is reserved
-   for the landing's brand mark; pages like /terms /privacy /aup /about
-   are reference docs that cede visual authority to the landing. Same
-   fluid clamp() approach as .masthead; tuned smaller so it still reads
-   as subordinate to the landing brand mark on every viewport. */
+
 .masthead-sub {
 	font-size: clamp(1.5rem, 4.5vw + 0.4rem, 2rem);
 	margin-bottom: 0.25rem;
 }
-/* Effective-date marginalia — the typographic convention for legal
-   documents. Sits directly under the title in small-caps, before
-   the lede. Replaces the awkward "Effective X. Lorem ipsum..."
-   sentence-opener pattern used in the first draft. */
+
 .effective {
 	font-family: var(--font-body);
 	font-size: var(--t-xs);
@@ -451,8 +395,6 @@ pre code { background: none; border: none; padding: 0; }
 	max-width: 32em;
 }
 
-/* Section heading — Young Serif, smaller than masthead, with a
-   hairline rule above. Evokes a typeset page break. */
 .section {
 	margin-top: 1.75rem;
 	padding-top: 1rem;
@@ -475,7 +417,6 @@ pre code { background: none; border: none; padding: 0; }
 	max-width: 36em;
 }
 
-/* Step number — small-caps marginalia, NOT a boxed card number. */
 .step-marker {
 	display: block;
 	font-family: var(--font-body);
@@ -487,12 +428,6 @@ pre code { background: none; border: none; padding: 0; }
 	margin-bottom: 0.25rem;
 }
 
-/* Form — boxed fields on white surface. Earlier iterations used
-   hairline-underline inputs (no box, just a bottom border), but
-   those collided visually with the section dividers and readers
-   couldn't tell what was input vs. structure. A subtle surface
-   fill + 1px frame makes "this is a typeable field" unambiguous
-   without dragging the page toward a generic webform aesthetic. */
 label {
 	display: block;
 	font-size: var(--t-s);
@@ -609,12 +544,7 @@ textarea {
 	font-family: 'JetBrains Mono', 'Menlo', monospace;
 	font-size: var(--t-s);
 }
-/* Buttons and button-styled links share one base. .btn-secondary
-   is the ghost variant — muted, reserved for withdrawal
-   actions (sign out) and secondary CTAs (sign in next to
-   "Enroll a domain"). Keeping them as class variants on a
-   single base means the aesthetic stays consistent when we
-   change padding or weight in one place. */
+
 button,
 .btn {
 	display: inline-block;
@@ -643,11 +573,7 @@ button:hover,
 	border-color: var(--accent);
 	color: var(--bg);
 }
-/* The user-menu trigger in the navbar is a <button> only so it can carry
-   ARIA semantics for the dropdown. It must NOT inherit the global
-   button:hover red fill — the chip is session metadata, not an action.
-   Hover styling is handled separately via .appnav-usermenu-trigger:hover
-   .appnav-user (above), which brightens the chip text only. */
+/* Keep the user-menu button free of primary button hover fill. */
 .appnav-usermenu-trigger:hover,
 .appnav-usermenu-trigger:focus,
 .appnav-usermenu-trigger:focus-visible {
@@ -661,7 +587,7 @@ button.btn-secondary:hover {
 	border-color: var(--ink);
 	color: var(--bg);
 }
-/* Compact button for inline table/row actions. */
+
 .btn-small,
 button.btn-small {
 	padding: 0.3rem 0.7rem;
@@ -669,9 +595,6 @@ button.btn-small {
 	margin-top: 0;
 }
 
-/* Credential box — inverse of the page (surface white on paper).
-   This is the ONE boxed element on the success page; everything
-   else is just typography. Makes the API key impossible to miss. */
 .credential {
 	margin: 1.5rem 0;
 	padding: 1.25rem 1.5rem;
@@ -703,7 +626,7 @@ button.btn-small {
 	margin-bottom: 0.25rem;
 }
 
-/* Per-record copy button overlaid on the top-right corner of `.dns-block-field > pre`. */
+/* Inline DNS record copy button. */
 .dns-block-field {
 	position: relative;
 }
@@ -742,8 +665,7 @@ button.copy-btn:hover,
 	cursor: default;
 }
 
-/* Builder console controls. Pages use these shared primitives rather than
-   repeating subtly different button/input rules in every Astro file. */
+/* Shared Builder console controls. */
 .console-app .btn,
 .console-app button.btn,
 .console-app a.btn {
@@ -969,9 +891,7 @@ button.copy-btn:hover,
 	transform: translateY(1px);
 }
 
-/* Builder-console DNS-record value cell: single-line ellipsis with a right-pinned
-   copy button; clicking expands the full record. Kept global because console
-   tables render rows dynamically via innerHTML. */
+/* Console DNS value cells (global for client-rendered rows). */
 .dd-dns-row {
 	display: flex;
 	align-items: flex-start;
@@ -1017,10 +937,6 @@ button.copy-btn:hover,
 	word-break: break-word;
 }
 
-/* Console list tables: on narrow screens a multi-column table can't shrink
-   to fit, so wrap each in .tbl-scroll and give the table a min-width — the
-   table scrolls sideways WITHIN its card instead of forcing the whole page
-   to scroll. */
 .tbl-scroll {
 	overflow-x: auto;
 }
@@ -1111,7 +1027,6 @@ footer a:hover { color: var(--ink); text-decoration-color: var(--ink); }
 	font-size: var(--t-s);
 }
 
-/* Success flash banner, inverse of .error-note. */
 .success-note {
 	margin: 0 0 1.25rem;
 	padding: 0.85rem 1rem;
@@ -1121,9 +1036,6 @@ footer a:hover { color: var(--ink); text-decoration-color: var(--ink); }
 	font-size: var(--t-s);
 }
 
-/* Destructive button variant — reserved for irreversible actions
-   like remove-domain confirmation. Tertiary "remove" link styling
-   sits next to it for the surface affordance. */
 .btn-danger,
 button.btn-danger {
 	color: var(--bg);
@@ -1155,8 +1067,6 @@ button.btn-danger:disabled {
 	text-decoration-color: var(--accent);
 }
 
-/* Modal dialog — relies on the native <dialog> element. The
-   ::backdrop pseudo handles the dim layer. */
 .remove-modal {
 	max-width: 32rem;
 	padding: 1.5rem 1.75rem;
@@ -1186,8 +1096,6 @@ button.btn-danger:disabled {
 	margin-top: 0;
 }
 
-/* Resolver hint — small inline feedback below the identity input
-   while a handle is being resolved to its DID. */
 .resolver-hint {
 	display: none;
 	font-family: 'JetBrains Mono', 'Menlo', monospace;
@@ -1201,7 +1109,6 @@ button.btn-danger:disabled {
 .resolver-hint.is-err     { display: block; color: var(--accent-ink); }
 .resolver-hint.is-err::before { content: "⚠ "; }
 
-/* Mobile spacing adjustment on narrow phone viewports. */
 @media (max-width: 520px) {
 	.page { padding: 2rem 1.5rem 2rem; }
 	.lede { font-size: var(--t-m); margin-bottom: 1rem; }
@@ -1228,7 +1135,6 @@ button.btn-danger:disabled {
 	border-color: color-mix(in srgb, currentColor 35%, transparent);
 }
 
-/* Custom disclosure chevron for <details> summaries with list-style: none. */
 details > summary.section-title-summary::after {
 	content: "▸";
 	margin-left: 0.75rem;
@@ -1241,7 +1147,7 @@ details[open] > summary.section-title-summary::after {
 	transform: rotate(90deg);
 }
 
-/* Handle typeahead dropdown injected dynamically by handle-typeahead.ts. */
+/* Handle typeahead dropdown (global for dynamic DOM nodes). */
 .atmos-typeahead {
 	position: relative;
 }
@@ -1307,7 +1213,7 @@ details[open] > summary.section-title-summary::after {
 	text-overflow: ellipsis;
 }
 
-/* Skeleton loading placeholders (.skeleton, .skeleton-line, .skeleton-block, .skeleton-pre). */
+/* Skeleton loading placeholders. */
 .skeleton {
 	display: inline-block;
 	background: var(--line);
@@ -1353,11 +1259,6 @@ details[open] > summary.section-title-summary::after {
 	}
 }
 
-/* Brand-credit line in the footer — sits below the legal/nav row as a
-   quieter second tier. Carries the "Follow us @comail.at" link; styled
-   with --brand-blue-deep on underline + hover so the footer link tier
-   stays visually distinct without bleeding that palette into general
-   link styling above. */
 .brand-credit {
 	font-size: var(--t-xs);
 	color: var(--muted);
@@ -1375,11 +1276,6 @@ details[open] > summary.section-title-summary::after {
 	text-decoration-color: var(--brand-blue-deep);
 }
 
-/* Cammie mascot — used in /about and any future surface that
-   introduces the brand mark inline. Sized modestly so it reads as
-   illustration, not as a hero. The thin teal underline echoes the
-   outline color in cammie.webp without painting a full frame around
-   the image (frames make hand-drawn illustration feel like clip-art). */
 .mascot-cammie {
 	display: block;
 	max-width: 240px;
@@ -1398,27 +1294,16 @@ details[open] > summary.section-title-summary::after {
 	line-height: 1.4;
 }
 
-/* Error-page figure — Cammie above the headline on /404, /500, and the
-   embedded maintenance shell. Reuses .mascot-cammie sizing and tealine
-   underline so the mascot reads consistently with /about; the figure
-   wrapper handles the zero-margin reset Astro needs to drop into the
-   .page flex column without inheriting the browser default. */
 .error-figure {
 	margin: 0;
 }
 .error-mascot {
-	/* Pull the mascot tight against the top of the column so the page
-	   doesn't open with negative space. The mascot-cammie default
-	   margin-top works on /about (mascot follows a paragraph) but
-	   crowds the masthead on an error page where it leads. */
+	
 	margin-top: 0;
 	margin-bottom: 1rem;
 }
 .error-status {
-	/* Small-caps marginalia for the status code itself — same grammar
-	   as .effective on legal pages. Keeps the visual weight on the
-	   sentence headline (.masthead-sub) while still surfacing the
-	   404/500/503 for readers who want it. */
+	
 	font-family: var(--font-body);
 	font-size: var(--t-xs);
 	font-weight: 700;
