@@ -17,7 +17,7 @@ mkdir -p dist
 (cd packages/ui && npm pack --ignore-scripts --pack-destination ../../dist)
 ```
 
-Pin a release tarball under `@comail/site-ui` (no private registry auth required) and override the footer `Source` link via `sourceHref`:
+Pin a release tarball under `@comail/site-ui` to install without private registry authentication.
 
 ```json
 {
@@ -26,6 +26,8 @@ Pin a release tarball under `@comail/site-ui` (no private registry auth required
   }
 }
 ```
+
+Set `Layout.astro`’s `sourceHref` to override the footer’s Source link. If your app runs on a different host, set `publicOrigin` to the public site’s origin without a trailing slash. This points the home, Terms, Privacy, Acceptable use, FAQ, and About links to the public site.
 
 ## License
 
