@@ -43,18 +43,18 @@ const {
 
 // Items with `flag` render hidden and unhide client-side when the matching
 // AccountResponse flag is true for the signed-in member.
-const navItems: { id: NavItem; href: string; label: string; flag?: "sentEmails" | "memberEvents" | "suppressions" | "aliases" | "bounces" | "reputationLanding" | "rulesFilters" | "vacationResponder" | "byomc" }[] = [
+const navItems: { id: NavItem; href: string; label: string; flag?: string }[] = [
   { id: "domains", href: "/account", label: "Domains" },
   { id: "api-keys", href: "/account/api-keys", label: "API keys" },
-  { id: "sent-emails", href: "/account/sent-emails", label: "Sent emails", flag: "sentEmails" },
-  { id: "events", href: "/account/events", label: "Events", flag: "memberEvents" },
-  { id: "suppressions", href: "/account/suppressions", label: "Suppressions", flag: "suppressions" },
-  { id: "rules", href: "/account/rules", label: "Rules", flag: "rulesFilters" },
-  { id: "vacation", href: "/account/vacation", label: "Vacation", flag: "vacationResponder" },
-  { id: "aliases", href: "/account/aliases", label: "Aliases", flag: "aliases" },
-  { id: "bounces", href: "/account/bounces", label: "Bounces", flag: "bounces" },
-  { id: "reputation", href: "/account/reputation", label: "Reputation", flag: "reputationLanding" },
-  { id: "app-passwords", href: "/account/app-passwords", label: "Connected clients", flag: "byomc" },
+  { id: "sent-emails", href: "/account/sent-emails", label: "Sent emails", flag: "sentEmailsEnabled" },
+  { id: "events", href: "/account/events", label: "Events", flag: "memberEventsEnabled" },
+  { id: "suppressions", href: "/account/suppressions", label: "Suppressions", flag: "suppressionsEnabled" },
+  { id: "rules", href: "/account/rules", label: "Rules", flag: "rulesFiltersEnabled" },
+  { id: "vacation", href: "/account/vacation", label: "Vacation", flag: "vacationResponderEnabled" },
+  { id: "aliases", href: "/account/aliases", label: "Aliases", flag: "aliasForwardingEnabled" },
+  { id: "bounces", href: "/account/bounces", label: "Bounces", flag: "bouncesEnabled" },
+  { id: "reputation", href: "/account/reputation", label: "Reputation", flag: "reputationLandingEnabled" },
+  { id: "app-passwords", href: "/account/app-passwords", label: "Connected clients", flag: "byomcEnabled" },
 ];
 
 const showNav = nav !== "" || userChip !== "";
@@ -120,11 +120,7 @@ const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
               data-nav-flag={item.flag}
               hidden={item.flag && item.id !== nav ? true : undefined}
             >
-              {item.id === nav ? (
-                <a href={item.href} aria-current="page">{item.label}</a>
-              ) : (
-                <a href={item.href}>{item.label}</a>
-              )}
+              <a href={item.href} aria-current={item.id === nav ? "page" : undefined}>{item.label}</a>
             </li>
           ))}
         </ul>
@@ -197,45 +193,28 @@ const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
         const panel = wrap.querySelector<HTMLElement>(".appnav-usermenu-panel");
         if (!trigger || !panel) return;
 
-        const open = () => {
-          panel.hidden = false;
-          trigger.setAttribute("aria-expanded", "true");
-          wrap.setAttribute("data-open", "true");
-        };
-        const close = () => {
-          panel.hidden = true;
-          trigger.setAttribute("aria-expanded", "false");
-          wrap.removeAttribute("data-open");
+        const setOpen = (open: boolean) => {
+          panel.hidden = !open;
+          trigger.setAttribute("aria-expanded", String(open));
+          if (open) wrap.setAttribute("data-open", "true");
+          else wrap.removeAttribute("data-open");
         };
 
         trigger.addEventListener("click", (e) => {
           e.stopPropagation();
-          if (trigger.getAttribute("aria-expanded") === "true") close();
-          else open();
+          setOpen(trigger.getAttribute("aria-expanded") !== "true");
         });
         document.addEventListener("click", (e) => {
-          if (!wrap.contains(e.target as Node)) close();
+          if (!wrap.contains(e.target as Node)) setOpen(false);
         });
         document.addEventListener("keydown", (e) => {
           if (e.key === "Escape") {
-            close();
+            setOpen(false);
             trigger.focus();
           }
         });
       }
       wireUserMenu();
-
-      const NAV_FLAGS: ReadonlyArray<readonly [string, string]> = [
-        ["sentEmails", "sentEmailsEnabled"],
-        ["memberEvents", "memberEventsEnabled"],
-        ["suppressions", "suppressionsEnabled"],
-        ["rulesFilters", "rulesFiltersEnabled"],
-        ["vacationResponder", "vacationResponderEnabled"],
-        ["aliases", "aliasForwardingEnabled"],
-        ["bounces", "bouncesEnabled"],
-        ["reputationLanding", "reputationLandingEnabled"],
-        ["byomc", "byomcEnabled"],
-      ];
 
       async function populateUserChip() {
         const chip = document.querySelector<HTMLElement>(".appnav-user");
@@ -248,21 +227,11 @@ const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
           if (!resp.ok) return;
           const data = (await resp.json()) as Record<string, unknown> | null;
           if (!data) return;
-          if (typeof data.handle === "string" && data.handle) {
-            chip.textContent = data.handle;
+          if (typeof data.handle === "string" && data.handle) chip.textContent = data.handle;
+          for (const el of document.querySelectorAll<HTMLElement>("[data-nav-flag]")) {
+            if (el.dataset.navFlag && data[el.dataset.navFlag]) el.hidden = false;
           }
-          for (const [navFlag, field] of NAV_FLAGS) {
-            if (data[field]) {
-              document
-                .querySelectorAll<HTMLElement>(`[data-nav-flag="${navFlag}"]`)
-                .forEach((el) => {
-                  el.hidden = false;
-                });
-            }
-          }
-        } catch {
-          // Leave the chip empty on network or parse errors.
-        }
+        } catch {}
       }
       void populateUserChip();
     </script>

@@ -485,7 +485,7 @@ if (background.mode === "tint" && !/^#[0-9a-f]{6}$/i.test(tint)) {
 				let stop: (() => void) | null = null;
 				const sync = (): void => {
 					if (root.hidden) {
-						if (stop) stop();
+						stop?.();
 						stop = null;
 						return;
 					}
