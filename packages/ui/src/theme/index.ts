@@ -1,12 +1,4 @@
-// Site theme registry. The active theme is selected at build time with
-// PUBLIC_COMAIL_THEME (default: ACTIVE_THEME below). Colors and the
-// mascot tagline live in ./<theme>.json; the background sprites and
-// Cammie paths live in ./assets/<theme>.json. Both are plain JSON so a
-// holiday skin can be reviewed and swapped without touching component
-// code.
-//
-// Import attributes keep this module loadable by plain Node (the release
-// and contract scripts run without a bundler) as well as by Vite.
+// Build-time theme registry selected via PUBLIC_COMAIL_THEME.
 import defaultThemeConfig from "./default.json" with { type: "json" };
 import halloweenThemeConfig from "./halloween.json" with { type: "json" };
 import mxmasThemeConfig from "./mxmas.json" with { type: "json" };

@@ -1,14 +1,5 @@
 ---
-// Visual fixture. This page mirrors the marketing homepage in comail-web
-// (src/components/InboxMarketing.astro) so a theme change can be reviewed
-// in a browser, not just asserted in a unit test. It is a stand-in, not an
-// import: this package must not depend on comail-web. Sections and copy
-// track that homepage; the account/session scripting does not.
-//
-// Build with a theme to review it, e.g.
-//   PUBLIC_COMAIL_THEME=mxmas npm test
-// then open tests/fixture/dist/index.html. Artwork and sprites come from
-// packages/ui/public, wired up in tests/fixture/astro.config.mjs.
+// Stand-in marketing page for reviewing themes in a browser (`PUBLIC_COMAIL_THEME=mxmas npm test`).
 import MarketingLayout from "../../../../packages/ui/src/layouts/MarketingLayout.astro";
 import EnvelopeSwarm from "../../../../packages/ui/src/components/EnvelopeSwarm.astro";
 import Wordmark from "../../../../packages/ui/src/components/Wordmark.astro";
