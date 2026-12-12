@@ -22,7 +22,7 @@ Pin a release tarball under `@comail/site-ui` to install without private registr
 ```json
 {
   "dependencies": {
-    "@comail/site-ui": "https://github.com/comail-atproto/site-ui/releases/download/v0.0.11/comail-atproto-site-ui-0.0.11.tgz"
+    "@comail/site-ui": "https://github.com/comail-atproto/site-ui/releases/download/v0.0.12/comail-atproto-site-ui-0.0.12.tgz"
   }
 }
 ```
