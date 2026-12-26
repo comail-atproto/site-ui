@@ -1,0 +1,20 @@
+# The same checks as .github/workflows/package.yml, run by Tangled CI.
+when:
+  - event: ["push", "manual"]
+    branch: ["main"]
+
+engine: microvm
+image: nixos
+dependencies:
+  - nodejs
+
+steps:
+  - name: Install test dependencies
+    command: npm ci --ignore-scripts --no-audit --no-fund
+  - name: Check source links and the theme default
+    command: npm test
+  - name: Pack the package
+    command: |
+      mkdir -p dist
+      cd packages/ui
+      npm pack --ignore-scripts --pack-destination ../../dist

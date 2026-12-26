@@ -32,3 +32,7 @@ Set `Layout.astro`’s `sourceHref` to override the footer’s Source link. If y
 ## License
 
 Source is [AGPL-3.0-or-later](LICENSE). Young Serif, Atkinson Hyperlegible, and JetBrains Mono keep their SIL Open Font License notices and provenance manifests under `packages/ui/public/branding/` (from `comail-atproto/branding`). Artwork is redistributed with Comail's permission.
+
+## Credits
+
+The mxmas theme was contributed by shh.
