@@ -12,7 +12,7 @@
       "background": "#dfe0c0"
     },
     "semantic": {
-      "muted": "#5b6660",
+      "muted": "#525d57",
       "line": "#b9bd9a",
       "surface": "#f5f5e0",
       "accentSoft": "#eef2ff",
@@ -49,7 +49,7 @@
         "hairlineShade": "#a8ac88",
         "gray1": "#1d2a22",
         "gray2": "#3d4a3f",
-        "gray3": "#5b6660",
+        "gray3": "#525d57",
         "gray4": "#b9bd9a",
         "gray5": "#c6c9a8",
         "gray6": "#dfe0c0",
