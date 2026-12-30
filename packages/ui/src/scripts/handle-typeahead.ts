@@ -17,16 +17,14 @@ const MIN_CHARS = 2;
 // Layouts publish the active theme's mascot favicon on <html>; the
 // fallback keeps the shared script usable without that host markup.
 const FALLBACK_AVATAR =
-  document.documentElement.dataset.cammieFavicon ?? "/cammie-favicon.webp";
+  (typeof document !== "undefined" ? document.documentElement.dataset.cammieFavicon : undefined)
+  ?? "/cammie-favicon.webp";
 const INFRA_IMAGE_ORIGIN = "https://img.infra.coop";
 const BSKY_CDN_HOST = "cdn.bsky.app";
 const DID_PATTERN = /^did:(?:plc|web):[A-Za-z0-9._:%-]+$/;
 const CID_PATTERN = /^b[a-z2-7]+$/i;
 
-// Only convert the standard Bluesky CDN avatar layout. We retain the original
-// URL for a graceful fallback, but never feed an arbitrary URL to the image
-// CDN: its source is always the actor's validated DID plus a validated CID.
-export function optimizedAvatarURL(did: string, avatar?: string): string | null {
+function parseBskyAvatarBlob(did: string, avatar?: string): { did: string; cid: string } | null {
   if (!DID_PATTERN.test(did) || !avatar) return null;
 
   let source: URL;
@@ -35,12 +33,12 @@ export function optimizedAvatarURL(did: string, avatar?: string): string | null 
   } catch {
     return null;
   }
-  if (source.protocol !== "https:" || source.hostname !== BSKY_CDN_HOST) {
+  if (source.protocol !== "https:" || source.hostname !== BSKY_CDN_HOST || source.search || source.hash) {
     return null;
   }
 
   const match = source.pathname.match(
-    /^\/img\/avatar\/plain\/([^/]+)\/([^/@]+)(?:@[^/]*)?$/,
+    /^\/img\/avatar(?:_thumbnail)?\/plain\/([^/]+)\/([^/@]+)(?:@[^/]*)?$/,
   );
   if (!match) return null;
 
@@ -56,7 +54,50 @@ export function optimizedAvatarURL(did: string, avatar?: string): string | null 
     return null;
   }
 
-  return `${INFRA_IMAGE_ORIGIN}/blob/${encodeURIComponent(did)}/${cid}/p=avatar-sm`;
+  return { did: sourceDID, cid };
+}
+
+// Primary thumbnail: Bluesky's WebP avatar_thumbnail preset (~10x smaller and
+// served from Bunny edge PoPs without a cold re-encoding miss).
+export function optimizedAvatarURL(did: string, avatar?: string): string | null {
+  const blob = parseBskyAvatarBlob(did, avatar);
+  if (!blob) return null;
+  return `https://${BSKY_CDN_HOST}/img/avatar_thumbnail/plain/${blob.did}/${blob.cid}`;
+}
+
+// Secondary CDN fallback: co/infra's public AT Protocol image CDN, keyed strictly
+// on the actor's validated DID and CID.
+export function infraAvatarURL(did: string, avatar?: string): string | null {
+  const blob = parseBskyAvatarBlob(did, avatar);
+  if (!blob) return null;
+  return `${INFRA_IMAGE_ORIGIN}/blob/${encodeURIComponent(blob.did)}/${blob.cid}/p=avatar-sm`;
+}
+
+// Ordered list of image URLs to try for a typeahead actor:
+// 1. Bluesky WebP thumbnail (`cdn.bsky.app/img/avatar_thumbnail/...`)
+// 2. co/infra thumbnail fallback (`img.infra.coop/blob/.../p=avatar-sm`)
+// 3. Validated HTTPS original URL (when not a standard Bluesky blob URL)
+// 4. Local mascot fallback
+export function avatarCandidateURLs(
+  did: string,
+  avatar?: string,
+  fallback: string = FALLBACK_AVATAR,
+): string[] {
+  const candidates: string[] = [];
+  const primary = optimizedAvatarURL(did, avatar);
+  const secondary = infraAvatarURL(did, avatar);
+  if (primary) candidates.push(primary);
+  if (secondary) candidates.push(secondary);
+  if (!primary && avatar) {
+    try {
+      const parsed = new URL(avatar);
+      if (parsed.protocol === "https:") candidates.push(parsed.toString());
+    } catch {
+      // Ignore malformed avatar URLs and fall back to the mascot icon.
+    }
+  }
+  candidates.push(fallback);
+  return candidates;
 }
 
 function init(form: HTMLFormElement): void {
@@ -128,15 +169,10 @@ function init(form: HTMLFormElement): void {
       const img = document.createElement("img");
       img.className = "atmos-typeahead-avatar";
       img.alt = "";
-      const originalAvatar = a.avatar || "";
-      const optimizedAvatar = optimizedAvatarURL(a.did, originalAvatar);
-      img.src = optimizedAvatar || originalAvatar || FALLBACK_AVATAR;
+      const [firstSrc, ...fallbacks] = avatarCandidateURLs(a.did, a.avatar);
+      img.src = firstSrc;
       img.loading = "lazy";
       img.referrerPolicy = "no-referrer";
-      const fallbacks = [
-        ...(optimizedAvatar && originalAvatar ? [originalAvatar] : []),
-        ...(optimizedAvatar || originalAvatar ? [FALLBACK_AVATAR] : []),
-      ];
       img.addEventListener("error", () => {
         const next = fallbacks.shift();
         if (next) img.src = next;
@@ -248,8 +284,10 @@ export function wireHandleTypeahead(): void {
     .forEach(init);
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => wireHandleTypeahead());
-} else {
-  wireHandleTypeahead();
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => wireHandleTypeahead());
+  } else {
+    wireHandleTypeahead();
+  }
 }
