@@ -5,6 +5,7 @@
 import "../styles/globals.css";
 import { theme } from "../theme";
 import ThemeStyles from "../theme/ThemeStyles.astro";
+import { resolveAssetOrigin } from "../lib/asset-origin";
 
 export interface Props {
   /** Full document title (used verbatim, no suffix appended). */
@@ -30,6 +31,7 @@ const {
 // Astro.site belongs to Starlight's docs origin; marketing stays canonical on
 // the main site explicitly.
 const canonicalHref = canonicalURL ?? new URL(Astro.url.pathname, "https://comail.at").href;
+const assetOrigin = resolveAssetOrigin(process.env.COMAIL_ASSET_PREFIX);
 ---
 
 <!DOCTYPE html>
@@ -37,6 +39,8 @@ const canonicalHref = canonicalURL ?? new URL(Astro.url.pathname, "https://comai
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {assetOrigin && <link rel="preconnect" href={assetOrigin} crossorigin />}
+    {assetOrigin && <link rel="dns-prefetch" href={assetOrigin} />}
     <meta name="color-scheme" content={colorScheme} />
     <title>{title}</title>
     <meta name="description" content={description} />
