@@ -6,6 +6,7 @@ import DeletionBanner from "../components/DeletionBanner.astro";
 import PendingApprovalBanner from "../components/PendingApprovalBanner.astro";
 import RuntimeVersion from "../components/RuntimeVersion.astro";
 import Wordmark from "../components/Wordmark.astro";
+import { resolveAssetOrigin } from "../lib/asset-origin";
 
 export type NavItem = "domains" | "api-keys" | "sent-emails" | "events" | "suppressions" | "aliases" | "bounces" | "reputation" | "rules" | "vacation" | "app-passwords" | "";
 
@@ -62,6 +63,7 @@ const showNav = nav !== "" || userChip !== "";
 // Astro.site may point to Starlight's docs origin; keep marketing/account pages
 // canonical on the main site.
 const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
+const assetOrigin = resolveAssetOrigin(process.env.COMAIL_ASSET_PREFIX);
 ---
 
 <!DOCTYPE html>
@@ -69,6 +71,8 @@ const canonicalURL = new URL(Astro.url.pathname, "https://comail.at").href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {assetOrigin && <link rel="preconnect" href={assetOrigin} crossorigin />}
+    {assetOrigin && <link rel="dns-prefetch" href={assetOrigin} />}
     <meta name="color-scheme" content="light" />
     <title>{title} — comail</title>{/* slop:ok — standard title separator */}
     <meta name="description" content={description} />
